@@ -1,0 +1,8 @@
+{
+  "name": "i-love-you-portrait",
+  "private": true,
+  "description": "Turn any photo, video, or live camera feed into ASCII-style art written with \"I love you\" in 117 languages across native scripts. By @ganesh_kaity",
+  "scripts": {
+    "start": "npx --yes serve -l 5173 ."
+  }
+}
