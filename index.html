@@ -2178,8 +2178,6 @@
   const introBaseCtx = introBaseCanvas.getContext('2d');
   const reelSnapCv = document.createElement('canvas');
   const reelSnapCtx = reelSnapCv.getContext('2d');
-  const reelVecCv = document.createElement('canvas');
-  const reelVecCtx = reelVecCv.getContext('2d');
 
   // State
   const DEFAULTS = {
@@ -3505,10 +3503,9 @@
     return { z, camX, camY, halfW, halfH };
   }
 
-  function renderCursorZoomView(overrideCam = null, overrideDrift = null, targetCtx = null) {
-    const outCtx = targetCtx || ctx;
-    const { z, camX, camY, halfW, halfH } = overrideCam || getTrackCamState();
-    const offBase = overrideDrift !== null ? overrideDrift : globalDriftX();
+  function renderCursorZoomView() {
+    const { z, camX, camY, halfW, halfH } = getTrackCamState();
+    const offBase = globalDriftX();
     const srcData = srcCtx.getImageData(0, 0, W, H).data;
     const contrast = cfg.contrast;
     const brightness = cfg.brightness;
@@ -3521,18 +3518,18 @@
     const centerX = W * 0.5;
     const centerY = H * 0.5;
 
-    outCtx.fillStyle = '#040404';
-    outCtx.fillRect(0, 0, W, H);
+    ctx.fillStyle = '#040404';
+    ctx.fillRect(0, 0, W, H);
 
     // Optional faint photo ghost mapped cleanly into zoomed world coordinates
     if (cfg.ghost > 0.001) {
-      outCtx.save();
-      outCtx.globalAlpha = cfg.ghost;
-      outCtx.translate(centerX, centerY);
-      outCtx.scale(z, z);
-      outCtx.translate(-camX, -camY);
-      outCtx.drawImage(srcCv, 0, 0, W, H);
-      outCtx.restore();
+      ctx.save();
+      ctx.globalAlpha = cfg.ghost;
+      ctx.translate(centerX, centerY);
+      ctx.scale(z, z);
+      ctx.translate(-camX, -camY);
+      ctx.drawImage(srcCv, 0, 0, W, H);
+      ctx.restore();
     }
 
     const minWX = camX - halfW - 60;
@@ -3540,8 +3537,8 @@
     const minWY = camY - halfH - 36;
     const maxWY = camY + halfH + 36;
 
-    outCtx.textBaseline = 'middle';
-    outCtx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.textAlign = 'center';
 
     for (let rIdx = 0; rIdx < rows.length; rIdx++) {
       const row = rows[rIdx];
@@ -3587,14 +3584,14 @@
         const weight = lum > 0.62 ? 700 : 600;
         const drawPx = Math.max(4, item.fontScalePx * (0.94 + lum * 0.16) * z);
 
-        outCtx.font = fontFor(item.script, drawPx, weight);
-        outCtx.direction = item.isRtl ? 'rtl' : 'ltr';
-        outCtx.fillStyle = `rgb(${tr | 0},${tg | 0},${tb | 0})`;
-        outCtx.fillText(item.text, screenX, screenY);
+        ctx.font = fontFor(item.script, drawPx, weight);
+        ctx.direction = item.isRtl ? 'rtl' : 'ltr';
+        ctx.fillStyle = `rgb(${tr | 0},${tg | 0},${tb | 0})`;
+        ctx.fillText(item.text, screenX, screenY);
       }
     }
-    outCtx.direction = 'ltr';
-    if (!targetCtx && cfg.glow > 0.02) applyGlow();
+    ctx.direction = 'ltr';
+    if (cfg.glow > 0.02) applyGlow();
   }
 
   function renderHoverLensAndTrail(nowSec, overrideOpts = null) {
@@ -3607,11 +3604,11 @@
     }
     if (hoverTrail.length === 0) return;
 
-    const cam = (overrideOpts && overrideOpts.overrideCam) || { z: 1, camX: W * 0.5, camY: H * 0.5 };
-    const isZoomed = cam.z > 1.02;
+    const cam = { z: 1, camX: W * 0.5, camY: H * 0.5 };
+    const isZoomed = false;
     const cxHalf = W * 0.5, cyHalf = H * 0.5;
-    const toSX = (wx) => isZoomed ? (wx - cam.camX) * cam.z + cxHalf : wx;
-    const toSY = (wy) => isZoomed ? (wy - cam.camY) * cam.z + cyHalf : wy;
+    const toSX = (wx) => wx;
+    const toSY = (wy) => wy;
     const drawTrailLine = overrideOpts && typeof overrideOpts.showTrailLine === 'boolean'
       ? overrideOpts.showTrailLine
       : cfg.trailLine;
@@ -4718,10 +4715,12 @@
   function drawReelCursorTip(targetCtx, sx, sy, item, alpha, scale) {
     if (!item || alpha <= 0.02) return;
     const padX = 12 * scale;
-    const h = 26 * scale;
-    const fontPx = Math.max(10, Math.round(11.5 * scale));
+    const gap = 6 * scale;
+    const h = 24 * scale;
+    const maxW = Math.min(W - 16 * scale, 340 * scale);
+    const fontPx = Math.max(10, 11.5 * scale);
     const langTxt = item.lang;
-    const sepTxt = '  ·  ';
+    const sepTxt = '·';
     const phraseTxt = item.text;
 
     targetCtx.save();
@@ -4731,12 +4730,13 @@
     const sepW = targetCtx.measureText(sepTxt).width;
     targetCtx.font = fontFor(item.script, fontPx, 500);
     const phraseW = targetCtx.measureText(phraseTxt).width;
-    const tipW = Math.min(W - 16 * scale, padX * 2 + langW + sepW + phraseW);
+    const tipW = Math.min(maxW, padX * 2 + langW + gap + sepW + gap + phraseW);
 
-    let lx = sx + 18 * scale;
-    let ly = sy + 20 * scale;
-    if (lx + tipW + 10 * scale > W) lx = sx - tipW - 14 * scale;
-    if (ly + h + 10 * scale > H) ly = sy - h - 14 * scale;
+    const off = 16 * scale;
+    let lx = sx + off;
+    let ly = sy + off;
+    if (lx + tipW + 10 * scale > W) lx = sx - tipW - off;
+    if (ly + h + 10 * scale > H) ly = sy - h - off;
     lx = Math.max(8 * scale, lx);
     ly = Math.max(8 * scale, ly);
 
@@ -4751,13 +4751,13 @@
     targetCtx.arcTo(lx, ly, lx + r, ly, r);
     targetCtx.closePath();
 
-    targetCtx.fillStyle = 'rgba(8, 8, 10, 0.72)';
+    targetCtx.fillStyle = 'rgba(8, 8, 10, 0.58)';
     targetCtx.fill();
-    targetCtx.strokeStyle = 'rgba(255, 255, 255, 0.18)';
+    targetCtx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
     targetCtx.lineWidth = Math.max(1, scale);
     targetCtx.stroke();
 
-    // Text inside capsule
+    // Text inside capsule matching #cursor-tip
     const ty = ly + h * 0.5;
     let cxText = lx + padX;
     targetCtx.textBaseline = 'middle';
@@ -4765,13 +4765,13 @@
     targetCtx.direction = 'ltr';
 
     targetCtx.font = `500 ${fontPx}px "Space Grotesk", sans-serif`;
-    targetCtx.fillStyle = 'rgba(243, 241, 237, 0.76)';
+    targetCtx.fillStyle = 'rgba(243, 241, 237, 0.72)';
     targetCtx.fillText(langTxt, cxText, ty);
-    cxText += langW;
+    cxText += langW + gap;
 
-    targetCtx.fillStyle = 'rgba(255, 255, 255, 0.38)';
+    targetCtx.fillStyle = 'rgba(255, 255, 255, 0.35)';
     targetCtx.fillText(sepTxt, cxText, ty);
-    cxText += sepW;
+    cxText += sepW + gap;
 
     targetCtx.font = fontFor(item.script, fontPx, 500);
     targetCtx.fillStyle = '#f3f1ed';
@@ -4830,7 +4830,7 @@
 
     if (rs.cursorVisible && showTrail) {
       const last = hoverTrail[hoverTrail.length - 1];
-      if (!last || Math.hypot(rs.worldX - last.x, rs.worldY - last.y) >= 3 || rs.tSec - last.t > 0.04) {
+      if (!last || Math.hypot(rs.worldX - last.x, rs.worldY - last.y) >= 4 || rs.tSec - last.t > 0.05) {
         hoverTrail.push({ x: rs.worldX, y: rs.worldY, t: rs.tSec });
         if (hoverTrail.length > 72) hoverTrail.shift();
       }
@@ -4838,22 +4838,23 @@
       hoverTrail.length = 0;
     }
 
-    // 1. Render base portrait at 1×
+    // 1. Render base portrait + exact live 1× hover red/yellow/white glow & white cursor trail
     if (cfg.style === 'adaptive') renderAdaptive(expDrift);
     else if (cfg.style === 'mask') renderHDMask(expDrift);
     else renderMosaic(rs.tSec, expDrift);
 
+    if (showTrail) {
+      renderHoverLensAndTrail(rs.tSec, {
+        forceRender: true,
+        overrideDrift: expDrift,
+        showTrailLine: true
+      });
+    }
+
+    // 2. When zoomed, scale the complete rendered canvas exactly like live preview CSS transform
+    //    so the hovering red glow, golden halo, and white cursor trail remain identical.
     const isZoomed = rs.z > 1.003;
-    if (!isZoomed) {
-      if (showTrail) {
-        renderHoverLensAndTrail(rs.tSec, {
-          forceRender: true,
-          overrideDrift: expDrift,
-          showTrailLine: cfg.trailLine
-        });
-      }
-    } else {
-      // Snapshot the 1× base portrait and scale cleanly with camera zoom
+    if (isZoomed) {
       if (reelSnapCv.width !== W || reelSnapCv.height !== H) {
         reelSnapCv.width = W;
         reelSnapCv.height = H;
@@ -4871,32 +4872,9 @@
       ctx.translate(-rs.camX, -rs.camY);
       ctx.drawImage(reelSnapCv, 0, 0);
       ctx.restore();
-
-      // Crossfade razor-sharp vector text as camera zooms in
-      const vecAlpha = clamp01((rs.z - 1.06) / 0.48);
-      if (vecAlpha > 0.01) {
-        if (reelVecCv.width !== W || reelVecCv.height !== H) {
-          reelVecCv.width = W;
-          reelVecCv.height = H;
-        }
-        renderCursorZoomView(rs, expDrift, reelVecCtx);
-        ctx.save();
-        ctx.globalAlpha = vecAlpha;
-        ctx.drawImage(reelVecCv, 0, 0);
-        ctx.restore();
-      }
-
-      if (showTrail) {
-        renderHoverLensAndTrail(rs.tSec, {
-          forceRender: true,
-          overrideCam: rs,
-          overrideDrift: expDrift,
-          showTrailLine: cfg.trailLine
-        });
-      }
     }
 
-    // 2. Overlay crisp click ripples, language tip capsule, and pointer cursor
+    // 3. Overlay crisp click ripples, live-matched language tip capsule, and pointer cursor
     const uiScale = Math.max(0.85, Math.min(1.65, Math.min(W, H) / 760));
     if (rs.cursorVisible) {
       if (reelShowRipple.checked && rs.ripples.length) {
