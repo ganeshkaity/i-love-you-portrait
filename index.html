@@ -286,8 +286,10 @@
     display: block;
     max-width: 100%;
     max-height: 100%;
-    cursor: crosshair;
+    cursor: default;
     touch-action: none;
+    transform-origin: center center;
+    will-change: transform;
   }
 
   /* Architectural Grid Landing Screen (zero lag, pure CSS + Doto dot-matrix font) */
@@ -1119,7 +1121,7 @@
   }
   #toast.show { opacity: 1; }
 
-  /* Desktop-only cursor-following language inspector tag */
+  /* Desktop-only cursor-following black capsule language tip */
   #cursor-tip {
     position: fixed;
     left: 0;
@@ -1127,29 +1129,36 @@
     z-index: 65;
     pointer-events: none;
     display: none;
-    flex-direction: column;
-    gap: 2px;
-    max-width: 280px;
-    padding: 7px 10px;
-    background: rgba(10, 10, 11, 0.92);
-    border: 1px solid var(--line-strong);
-    border-left: 2px solid var(--accent);
+    align-items: center;
+    gap: 6px;
+    max-width: 340px;
+    padding: 5px 12px;
+    background: rgba(8, 8, 10, 0.58);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 999px;
     transform: translate3d(-9999px, -9999px, 0);
+    white-space: nowrap;
   }
-  #cursor-tip.show { display: flex; }
+  #cursor-tip.show { display: inline-flex; }
   #cursor-tip .ct-lang {
-    font-family: var(--font-mono);
-    font-size: 9px;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--accent);
+    font-family: var(--font-display);
+    font-size: 11.5px;
+    font-weight: 500;
+    color: rgba(243, 241, 237, 0.72);
+  }
+  #cursor-tip .ct-sep {
+    font-size: 11.5px;
+    color: rgba(255, 255, 255, 0.35);
   }
   #cursor-tip .ct-phrase {
     font-family: var(--font-display);
-    font-size: 13px;
-    color: var(--ink);
-    line-height: 1.3;
-    word-break: break-word;
+    font-size: 11.5px;
+    font-weight: 500;
+    color: #f3f1ed;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   @media (hover: none), (pointer: coarse), (max-width: 760px) {
     #cursor-tip { display: none !important; }
@@ -1179,13 +1188,24 @@
   }
   .spec-input:focus { border-color: var(--accent); }
 
-  /* Hide UI mode (press H) */
+  /* Hide UI mode (press H) & Clean Fullscreen (timeline button / press F) */
   body.ui-hidden #topbar,
   body.ui-hidden #inspector,
   body.ui-hidden #videobar,
   body.ui-hidden #statusbar,
-  body.ui-hidden #hero-overlay {
+  body.ui-hidden #hero-overlay,
+  body.clean-fs #topbar,
+  body.clean-fs #inspector,
+  body.clean-fs #videobar,
+  body.clean-fs #statusbar,
+  body.clean-fs #hero-overlay,
+  body.clean-fs #toast,
+  body.clean-fs #cursor-tip {
     display: none !important;
+  }
+  body.clean-fs,
+  body.clean-fs #stage-wrap {
+    background: #000 !important;
   }
 
   /* Responsive: Tablet & Phone */
@@ -1357,7 +1377,21 @@
             <button data-intro="spiral">Spiral Converge</button>
             <button data-intro="gravity">Gravity Settle</button>
             <button data-intro="fluid">Fluid Turbulence</button>
-            <button data-intro="flying" class="active">Flying Settle</button>
+            <button data-intro="flying">Flying Settle</button>
+            <button data-intro="zoomout">Zoom Out</button>
+            <button data-intro="zoomio" class="active" style="grid-column:span 2">Zoom Out + Outro In</button>
+          </div>
+          <div id="zoom-lang-wrap" style="display:none;margin-top:12px">
+            <div class="slider-label" style="margin-bottom:6px"><span>Zoom Target Language</span></div>
+            <select class="spec-select" id="opt-zoom-lang" style="font-size:10.5px;padding:7px 9px"></select>
+          </div>
+          <div style="margin-top:12px">
+            <div class="slider-label" style="margin-bottom:6px"><span>Animation Timing</span></div>
+            <div class="opt-grid cols-2" id="intro-timing-seg">
+              <button data-timing="within" class="active">Within Duration</button>
+              <button data-timing="outside">Outside Duration</button>
+            </div>
+            <div id="timing-note" style="display:none;margin-top:6px;font-family:var(--font-mono);font-size:9.5px;color:var(--accent);letter-spacing:0.04em">AUDIO MUTED IN OUTSIDE MODE</div>
           </div>
           <div class="slider-row" style="margin-top:12px">
             <div class="slider-label"><span>Intro Duration</span><span class="val" id="val-intro-dur">3.8s</span></div>
@@ -1397,16 +1431,16 @@
         <div class="insp-sec">
           <div class="sec-title"><span>Typography</span><span class="idx">05</span></div>
           <div class="slider-row">
-            <div class="slider-label"><span>Text Size</span><span class="val" id="val-font">8 px</span></div>
-            <input type="range" id="opt-font" min="5" max="18" step="1" value="8">
+            <div class="slider-label"><span>Text Size</span><span class="val" id="val-font">11 px</span></div>
+            <input type="range" id="opt-font" min="5" max="18" step="1" value="11">
           </div>
           <div class="slider-row">
             <div class="slider-label"><span>Row Leading</span><span class="val" id="val-line">1.15×</span></div>
             <input type="range" id="opt-line" min="0.95" max="1.8" step="0.05" value="1.15">
           </div>
           <div class="slider-row">
-            <div class="slider-label"><span>Word Gap</span><span class="val" id="val-gap">4 px</span></div>
-            <input type="range" id="opt-gap" min="1" max="14" step="1" value="4">
+            <div class="slider-label"><span>Word Gap</span><span class="val" id="val-gap">5 px</span></div>
+            <input type="range" id="opt-gap" min="1" max="14" step="1" value="5">
           </div>
         </div>
 
@@ -1444,6 +1478,8 @@
           <label class="check-row"><span>Mirror Camera</span><input type="checkbox" id="opt-mirror" checked></label>
           <label class="check-row"><span>Invert Luminance</span><input type="checkbox" id="opt-invert"></label>
           <label class="check-row"><span>Cursor Language Tip</span><input type="checkbox" id="opt-tooltip" checked></label>
+          <label class="check-row"><span>Click to Zoom</span><input type="checkbox" id="opt-track-zoom" checked></label>
+          <label class="check-row"><span>White Cursor Trail</span><input type="checkbox" id="opt-trail-line" checked></label>
         </div>
       </div>
       <div class="insp-foot">
@@ -1468,6 +1504,9 @@
       <span id="vol-label">SND</span>
     </button>
     <button class="t-btn right active" id="loop-btn" title="Toggle loop">LOOP</button>
+    <button class="t-btn right" id="fullscreen-btn" title="Clean fullscreen (F · Esc or double-click to exit)" aria-label="Fullscreen">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"><path d="M8 3H3v5M16 3h5v5M21 16v5h-5M3 16v5h5"/></svg>
+    </button>
   </div>
 
   <!-- Bottom Hairline Status Strip -->
@@ -1633,7 +1672,8 @@
 </div>
 
 <div id="cursor-tip" aria-hidden="true">
-  <span class="ct-lang" id="ct-lang">ENGLISH</span>
+  <span class="ct-lang" id="ct-lang">English</span>
+  <span class="ct-sep">·</span>
   <span class="ct-phrase" id="ct-phrase">I Love You</span>
 </div>
 <div id="toast"></div>
@@ -1843,6 +1883,9 @@
   const trimFields = document.getElementById('trim-fields');
   const expTrimStart = document.getElementById('exp-trim-start');
   const expTrimEnd = document.getElementById('exp-trim-end');
+  const zoomLangWrap = document.getElementById('zoom-lang-wrap');
+  const zoomLangSel = document.getElementById('opt-zoom-lang');
+  const timingNote = document.getElementById('timing-note');
   const cursorTip = document.getElementById('cursor-tip');
   const ctLang = document.getElementById('ct-lang');
   const ctPhrase = document.getElementById('ct-phrase');
@@ -1876,13 +1919,15 @@
   const DEFAULTS = {
     style: 'adaptive',
     theme: 'color',
-    intro: 'flying',
+    intro: 'zoomio',
     introDuration: 3.8,
+    introTiming: 'within', // 'within' | 'outside'
+    zoomLang: 'English|I Love You',
     langs: 'all',
     customText: '',
-    fontPx: 8,
+    fontPx: 11,
     lineMult: 1.15,
-    gapPx: 4,
+    gapPx: 5,
     contrast: 1.25,
     brightness: 1.10,
     cutoff: 0.08,
@@ -1891,7 +1936,9 @@
     drift: 1,
     mirror: true,
     invert: false,
-    tooltip: true
+    tooltip: true,
+    trackZoom: true,
+    trailLine: true
   };
   const cfg = { ...DEFAULTS };
 
@@ -1909,6 +1956,7 @@
   let maskPadX = 180;
   let rows = [];
   let flatItems = [];
+  let focusItem = null;
   let maskLowAlpha = null;
   let maskMidAlpha = null;
   let maskHighAlpha = null;
@@ -1920,9 +1968,22 @@
   let driftClock = 0;
   let lastTime = 0;
   let mouse = { x: -9999, y: -9999, clientX: -9999, clientY: -9999, active: false, isMouse: false };
+  const TRAIL_LIFE = 1.5; // seconds
+  let hoverTrail = [];    // [{ x, y, t }]
+  // Smooth GPU-accelerated cursor dwell zoom state
+  const trackCam = {
+    zoom: 1, targetZoom: 1,
+    x: 0.5, y: 0.5, targetX: 0.5, targetY: 0.5,
+    stillX: -9999, stillY: -9999, lastMoveTs: 0,
+    cooldownUntil: 0, zoomedIn: false
+  };
   let isSeeking = false;
   const speedOptions = [0.5, 1, 1.5, 2];
   let speedIdx = 1;
+  // Virtual master timeline clock for Outside-Duration mode (intro + video + outro)
+  let outClock = 0;
+  let outPlaying = false;
+  let userMuted = false;
 
   // Export state
   let selectedFormat = 'mp4-h264-aac';
@@ -2000,6 +2061,89 @@
     photoNeedsRedraw = true;
   }
 
+  function getVideoTimelineSpec(clipDur) {
+    const hasIntro = cfg.intro !== 'none';
+    if (cfg.introTiming === 'outside' && hasIntro) {
+      const introLen = cfg.introDuration;
+      const outroLen = cfg.intro === 'zoomio' ? cfg.introDuration : 0;
+      return { outside: true, introLen, outroLen, clipDur, totalDur: introLen + clipDur + outroLen };
+    }
+    const introLen = hasIntro ? Math.min(cfg.introDuration, clipDur * 0.45) : 0;
+    const outroLen = (cfg.intro === 'zoomio' && clipDur > introLen * 1.15) ? introLen : 0;
+    return { outside: false, introLen, outroLen, clipDur, totalDur: clipDur };
+  }
+
+  function syncAudioMuteForTiming() {
+    if (cfg.introTiming === 'outside') {
+      video.muted = true;
+      volLabel.textContent = 'MUTE';
+    } else {
+      video.muted = userMuted;
+      volLabel.textContent = userMuted ? 'MUTE' : 'SND';
+    }
+    timingNote.style.display = cfg.introTiming === 'outside' ? 'block' : 'none';
+  }
+
+  function syncZoomLangVisibility() {
+    zoomLangWrap.style.display = (cfg.intro === 'zoomout' || cfg.intro === 'zoomio') ? 'block' : 'none';
+  }
+
+  function populateZoomLanguages() {
+    const phrases = getActivePhrases();
+    // Deduplicate while preserving order, keeping English at the top if present
+    const seen = new Set();
+    const list = [];
+    for (const p of phrases) {
+      const key = `${p[0]}|${p[1]}`;
+      if (!seen.has(key)) { seen.add(key); list.push(p); }
+    }
+    const enIdx = list.findIndex(p => p[0] === 'English');
+    if (enIdx > 0) list.unshift(list.splice(enIdx, 1)[0]);
+
+    zoomLangSel.innerHTML = '';
+    const frag = document.createDocumentFragment();
+    for (const [lang, text] of list) {
+      const opt = document.createElement('option');
+      opt.value = `${lang}|${text}`;
+      opt.textContent = `${lang} — ${text}`;
+      frag.appendChild(opt);
+    }
+    zoomLangSel.appendChild(frag);
+
+    if (seen.has(cfg.zoomLang)) {
+      zoomLangSel.value = cfg.zoomLang;
+    } else if (list.length > 0) {
+      cfg.zoomLang = `${list[0][0]}|${list[0][1]}`;
+      zoomLangSel.value = cfg.zoomLang;
+    }
+  }
+
+  function pickFocusItem() {
+    if (!flatItems.length) { focusItem = null; return; }
+    const idealX = W * 0.5 + (cfg.drift > 0 ? maskPadX * 0.5 : 0);
+    const idealY = H * 0.5;
+    const [targetLang, targetText] = (cfg.zoomLang || 'English|I Love You').split('|');
+
+    let bestMatchInner = null, bestMatchInnerD = Infinity;
+    let bestMatchAny = null, bestMatchAnyD = Infinity;
+    let bestFallback = flatItems[0], bestFallbackD = Infinity;
+
+    for (const it of flatItems) {
+      const d = Math.hypot(it.cx - idealX, it.y - idealY);
+      const inInner = it.cx > W * 0.16 && it.cx < W * 0.84 + maskPadX * 0.5 && it.y > H * 0.16 && it.y < H * 0.84;
+      if (d < bestFallbackD) { bestFallbackD = d; bestFallback = it; }
+      const matches = targetText
+        ? (it.lang === targetLang && it.text === targetText)
+        : (it.lang === targetLang);
+      if (matches) {
+        if (d < bestMatchAnyD) { bestMatchAnyD = d; bestMatchAny = it; }
+        if (inInner && d < bestMatchInnerD) { bestMatchInnerD = d; bestMatchInner = it; }
+      }
+    }
+    focusItem = bestMatchInner || bestMatchAny || bestFallback;
+  }
+
+  // Pick an English "I Love You" closest to center when zoom mode is selected
   function getActivePhrases() {
     if (cfg.langs === 'custom') {
       const raw = cfg.customText.trim();
@@ -2107,11 +2251,22 @@
     };
 
     let rowIdx = 0;
+    const midRow = Math.max(1, Math.round((H * 0.5 - lineStep * 0.55) / lineStep));
+    const idealCenterX = W * 0.5 + (cfg.drift > 0 ? maskPadX * 0.5 : 0);
+    const hasBengali = phrases.some(p => p[0] === 'Bengali');
+    let placedWallBengali = false;
     for (let y = lineStep * 0.55; y < H + lineStep * 0.2; y += lineStep) {
       const items = [];
       let x = -rng() * 48;
       while (x < mw + 20) {
-        const [lang, text, script] = nextPhrase();
+        let pick;
+        if (!placedWallBengali && hasBengali && rowIdx === midRow + 1 && x > idealCenterX - W * 0.14) {
+          pick = ['Bengali', 'আমি তোমাকে ভালোবাসি', 'bengali'];
+          placedWallBengali = true;
+        } else {
+          pick = nextPhrase();
+        }
+        const [lang, text, script] = pick;
         const isRtl = RTL_SCRIPTS.has(script);
         const fMid = fontFor(script, useFontPx, 600);
         const fLow = fontFor(script, Math.max(4, useFontPx * 0.86), 400);
@@ -2195,6 +2350,10 @@
         flatItems[i].gridX = padX + ((slot % gridCols) + 0.5) * cellW;
         flatItems[i].gridY = padY + (Math.floor(slot / gridCols) + 0.5) * cellH;
       }
+      populateZoomLanguages();
+      pickFocusItem();
+    } else {
+      focusItem = null;
     }
 
     const total = mw * H;
@@ -2572,8 +2731,174 @@
     photoNeedsRedraw = true;
   }
 
+  // Pure-vector exponential camera zoom out from / in to a crisp English "I Love You"
+  // Every visible phrase in ALL languages renders at native vector resolution — zero blur!
+  function renderZoomEffect(p, t, direction = 'out', overrideDrift = null) {
+    const offBase = overrideDrift !== null ? overrideDrift : globalDriftX();
+    const srcData = srcCtx.getImageData(0, 0, W, H).data;
+    const contrast = cfg.contrast;
+    const brightness = cfg.brightness;
+    const cutoff = cfg.cutoff;
+    const cutSpan = Math.max(0.05, 1 - cutoff);
+    const invert = cfg.invert;
+    const theme = cfg.theme;
+    const invBaseW = Math.max(1, W - 1);
+    const invBaseH = Math.max(1, H - 1);
+
+    const target = focusItem || {
+      lang: 'English', text: 'I Love You', script: 'latin', isRtl: false,
+      cx: W * 0.5 + offBase, y: H * 0.5, w: Math.max(40, cfg.fontPx * 5.2), fontScalePx: cfg.fontPx
+    };
+    const focusX = target.cx - offBase;
+    const focusY = target.y;
+    const heroW = Math.max(20, target.w);
+    const maxZoom = Math.min(24, Math.max(7.5, (W * 0.62) / heroW));
+
+    // Exponential zoom curve gives smooth, constant-speed cinema camera motion
+    const eased = easeInOutCubic(clamp01(p));
+    const zProgress = direction === 'out' ? (1 - eased) : eased;
+    const zoom = Math.exp(Math.log(maxZoom) * zProgress);
+
+    const centerX = W * 0.5;
+    const centerY = H * 0.5;
+    // Lock English "I Love You" dead-center at (W/2, H/2) while zoomed, glide smoothly to full frame at zoom=1
+    const lockCenter = easeOutCubic(clamp01(zProgress / 0.35));
+    const camX = centerX + (focusX - centerX) * lockCenter;
+    const camY = centerY + (focusY - centerY) * lockCenter;
+
+    // Visible world bounds for fast frustum culling (only draws words actually on screen)
+    const halfVisW = (centerX / zoom) + 48;
+    const halfVisH = (centerY / zoom) + 32;
+    const minWorldX = camX - halfVisW;
+    const maxWorldX = camX + halfVisW;
+    const minWorldY = camY - halfVisH;
+    const maxWorldY = camY + halfVisH;
+
+    // Smooth blend factor: 0.0 at full portrait -> 1.0 smoothly across the first 38% of zoom
+    const vectorBlend = easeInOutCubic(clamp01(zProgress / 0.38));
+    // Smooth legibility ramp for hero highlight & dark neighbors (zero hard threshold pops!)
+    const liftRamp = easeInOutCubic(clamp01((zProgress - 0.08) / 0.50));
+    const neighborAlpha = 1 - Math.pow(zProgress, 2.2) * 0.55;
+
+    // 1. When still near full-frame (vectorBlend < 1), render the exact active portrait into introBaseCanvas
+    //    and transform it with the EXACT same camera (camX, camY, zoom) so the zoom begins invisibly!
+    if (vectorBlend < 0.999) {
+      if (introBaseCanvas.width !== W || introBaseCanvas.height !== H) {
+        introBaseCanvas.width = W; introBaseCanvas.height = H;
+      }
+      if (cfg.style === 'adaptive') renderAdaptive(overrideDrift);
+      else if (cfg.style === 'mask') renderHDMask(overrideDrift);
+      else renderMosaic(t, overrideDrift);
+      introBaseCtx.drawImage(cv, 0, 0);
+
+      ctx.fillStyle = '#040404';
+      ctx.fillRect(0, 0, W, H);
+      ctx.save();
+      ctx.globalAlpha = 1 - vectorBlend * 0.85;
+      ctx.translate(centerX, centerY);
+      ctx.scale(zoom, zoom);
+      ctx.translate(-camX, -camY);
+      ctx.drawImage(introBaseCanvas, 0, 0);
+      ctx.restore();
+    } else {
+      ctx.fillStyle = '#040404';
+      ctx.fillRect(0, 0, W, H);
+    }
+
+    ctx.textBaseline = 'middle';
+    ctx.textAlign = 'center';
+
+    // Optional faint photo ghost behind zoomed vector wall
+    if (cfg.ghost > 0.001 && vectorBlend > 0.01) {
+      ctx.save();
+      ctx.globalAlpha = cfg.ghost * vectorBlend * (1 - zProgress * 0.6);
+      ctx.translate(centerX, centerY);
+      ctx.scale(zoom, zoom);
+      ctx.translate(-camX, -camY);
+      ctx.drawImage(srcCv, 0, 0, W, H);
+      ctx.restore();
+    }
+
+    // 2. Smoothly crossfade crisp pure-vector typography directly onto the matching camera coordinates
+    const items = flatItems;
+    for (let k = 0; k < items.length; k++) {
+      const item = items[k];
+      const wx = item.cx - offBase;
+      const wy = item.y;
+      if (wx + item.w < minWorldX || wx - item.w > maxWorldX || wy < minWorldY || wy > maxWorldY) continue;
+
+      const isHero = focusItem && item === focusItem;
+
+      // Sample pixel color under this phrase
+      const sx = wx < 0 ? 0 : wx > invBaseW ? invBaseW : (wx | 0);
+      const sy = wy < 0 ? 0 : wy > invBaseH ? invBaseH : (wy | 0);
+      const pi = (sy * W + sx) * 4;
+      let r = ((srcData[pi] / 255 - 0.5) * contrast + 0.5) * brightness;
+      let g = ((srcData[pi + 1] / 255 - 0.5) * contrast + 0.5) * brightness;
+      let b = ((srcData[pi + 2] / 255 - 0.5) * contrast + 0.5) * brightness;
+      if (invert) { r = 1 - r; g = 1 - g; b = 1 - b; }
+      r = r < 0 ? 0 : r > 1 ? 1 : r;
+      g = g < 0 ? 0 : g > 1 ? 1 : g;
+      b = b < 0 ? 0 : b > 1 ? 1 : b;
+
+      let lum = 0.299 * r + 0.587 * g + 0.114 * b;
+      if (cutoff > 0) lum = lum <= cutoff ? 0 : (lum - cutoff) / cutSpan;
+
+      // Smooth fade-in for dark background phrases as zoom deepens (no sudden pop!)
+      const darkVis = lum > 0.03 ? 1 : clamp01(liftRamp * 0.62);
+      if (!isHero && darkVis <= 0.01) continue;
+
+      let tr, tg, tb;
+      if (theme === 'color') {
+        tr = r * 255; tg = g * 255; tb = b * 255;
+      } else if (theme === 'noir' || theme === 'brush') {
+        const targetLum = isHero ? (lum + (0.90 - lum) * liftRamp) : lum;
+        tr = tg = tb = Math.pow(Math.max(0, targetLum), 1.05) * 255;
+      } else {
+        const targetLum = isHero ? (lum + (Math.max(0.78, lum) - lum) * liftRamp) : Math.max(lum, liftRamp * 0.26);
+        const c = sampleTheme(theme, targetLum);
+        tr = c[0]; tg = c[1]; tb = c[2];
+      }
+
+      if (isHero && theme === 'color' && lum < 0.45) {
+        const lAmt = 0.76 * liftRamp;
+        tr = Math.min(255, tr + (248 - tr) * lAmt);
+        tg = Math.min(255, tg + (222 - tg) * lAmt);
+        tb = Math.min(255, tb + (206 - tb) * lAmt);
+      } else if (!isHero && lum < 0.18 && liftRamp > 0.01) {
+        const floor = 0.22 * liftRamp;
+        tr = Math.max(tr, floor * 210);
+        tg = Math.max(tg, floor * 200);
+        tb = Math.max(tb, floor * 195);
+      }
+
+      const screenX = (wx - camX) * zoom + centerX;
+      const screenY = (wy - camY) * zoom + centerY;
+      const weight = (isHero && liftRamp > 0.35) || lum > 0.65 ? 700 : 600;
+      const sizeScale = isHero ? (1 + liftRamp * 0.04) : (0.94 + lum * 0.14);
+      const drawPx = Math.max(4, item.fontScalePx * sizeScale * zoom);
+      const baseAlpha = isHero ? 1 : neighborAlpha * darkVis;
+      const alpha = baseAlpha * vectorBlend;
+      if (alpha <= 0.012) continue;
+
+      ctx.font = fontFor(item.script, drawPx, weight);
+      ctx.direction = item.isRtl ? 'rtl' : 'ltr';
+      ctx.fillStyle = `rgba(${tr | 0},${tg | 0},${tb | 0},${alpha.toFixed(3)})`;
+      ctx.fillText(item.text, screenX, screenY);
+    }
+    ctx.direction = 'ltr';
+
+    if (cfg.glow > 0.02 && vectorBlend > 0.25) {
+      applyGlow();
+    }
+  }
+
   function renderIntro(p, t, overrideDrift = null) {
     const introType = cfg.intro;
+    if (introType === 'zoomout' || introType === 'zoomio') {
+      renderZoomEffect(p, t, 'out', overrideDrift);
+      return;
+    }
     const srcData = srcCtx.getImageData(0, 0, W, H).data;
     const contrast = cfg.contrast;
     const brightness = cfg.brightness;
@@ -2797,6 +3122,289 @@
     }
   }
 
+  // Interactive hover zoom + rich red / light yellow / white glow + golden-silver ambient halo + 1-second trail
+  function sampleGlowColor(heat) {
+    // 0 -> deep vivid red (#e61428), 0.48 -> bright red-amber (#ff3b28), 0.80 -> light yellow (#ffe27a), 1.0 -> warm white (#fffdf4)
+    if (heat < 0.48) {
+      const k = heat / 0.48;
+      return [
+        Math.round(230 + (255 - 230) * k),
+        Math.round(20 + (59 - 20) * k),
+        Math.round(40 + (40 - 40) * k)
+      ];
+    }
+    if (heat < 0.80) {
+      const k = (heat - 0.48) / 0.32;
+      return [
+        255,
+        Math.round(59 + (226 - 59) * k),
+        Math.round(40 + (122 - 40) * k)
+      ];
+    }
+    const k = (heat - 0.80) / 0.20;
+    return [
+      255,
+      Math.round(226 + (253 - 226) * k),
+      Math.round(122 + (244 - 122) * k)
+    ];
+  }
+
+  function getTrackCamState() {
+    const z = Math.max(1, trackCam.zoom);
+    const halfW = (W * 0.5) / z;
+    const halfH = (H * 0.5) / z;
+    const camX = Math.max(halfW, Math.min(W - halfW, trackCam.x * W));
+    const camY = Math.max(halfH, Math.min(H - halfH, trackCam.y * H));
+    return { z, camX, camY, halfW, halfH };
+  }
+
+  function renderCursorZoomView() {
+    const { z, camX, camY, halfW, halfH } = getTrackCamState();
+    const offBase = globalDriftX();
+    const srcData = srcCtx.getImageData(0, 0, W, H).data;
+    const contrast = cfg.contrast;
+    const brightness = cfg.brightness;
+    const cutoff = cfg.cutoff;
+    const cutSpan = Math.max(0.05, 1 - cutoff);
+    const invert = cfg.invert;
+    const theme = cfg.theme;
+    const invBaseW = Math.max(1, W - 1);
+    const invBaseH = Math.max(1, H - 1);
+    const centerX = W * 0.5;
+    const centerY = H * 0.5;
+
+    ctx.fillStyle = '#040404';
+    ctx.fillRect(0, 0, W, H);
+
+    // Optional faint photo ghost mapped cleanly into zoomed world coordinates
+    if (cfg.ghost > 0.001) {
+      ctx.save();
+      ctx.globalAlpha = cfg.ghost;
+      ctx.translate(centerX, centerY);
+      ctx.scale(z, z);
+      ctx.translate(-camX, -camY);
+      ctx.drawImage(srcCv, 0, 0, W, H);
+      ctx.restore();
+    }
+
+    const minWX = camX - halfW - 60;
+    const maxWX = camX + halfW + 60;
+    const minWY = camY - halfH - 36;
+    const maxWY = camY + halfH + 36;
+
+    ctx.textBaseline = 'middle';
+    ctx.textAlign = 'center';
+
+    for (let rIdx = 0; rIdx < rows.length; rIdx++) {
+      const row = rows[rIdx];
+      if (row.y < minWY || row.y > maxWY) continue;
+      const rowShift = (cfg.style === 'mosaic' && cfg.drift !== 0)
+        ? Math.round(offBase * (rIdx % 2 === 0 ? 1 : 0.72))
+        : offBase;
+      for (let j = 0; j < row.items.length; j++) {
+        const item = row.items[j];
+        const wx = item.cx - rowShift;
+        if (wx + item.w * 0.5 < minWX || wx - item.w * 0.5 > maxWX) continue;
+
+        const sx = wx < 0 ? 0 : wx > invBaseW ? invBaseW : (wx | 0);
+        const sy = row.y < 0 ? 0 : row.y > invBaseH ? invBaseH : (row.y | 0);
+        const pi = (sy * W + sx) * 4;
+        let r = ((srcData[pi] / 255 - 0.5) * contrast + 0.5) * brightness;
+        let g = ((srcData[pi + 1] / 255 - 0.5) * contrast + 0.5) * brightness;
+        let b = ((srcData[pi + 2] / 255 - 0.5) * contrast + 0.5) * brightness;
+        if (invert) { r = 1 - r; g = 1 - g; b = 1 - b; }
+        r = r < 0 ? 0 : r > 1 ? 1 : r;
+        g = g < 0 ? 0 : g > 1 ? 1 : g;
+        b = b < 0 ? 0 : b > 1 ? 1 : b;
+
+        let lum = 0.299 * r + 0.587 * g + 0.114 * b;
+        if (cutoff > 0) lum = lum <= cutoff ? 0 : (lum - cutoff) / cutSpan;
+
+        let tr, tg, tb;
+        if (theme === 'color') {
+          tr = r * 255; tg = g * 255; tb = b * 255;
+        } else if (theme === 'noir' || theme === 'brush') {
+          tr = tg = tb = Math.pow(Math.max(lum, 0.18), 1.0) * 255;
+        } else {
+          const c = sampleTheme(theme, Math.max(lum, 0.16));
+          tr = c[0]; tg = c[1]; tb = c[2];
+        }
+        // Gentle legibility floor while closely inspecting zoomed text
+        if (lum < 0.16) {
+          tr = Math.max(tr, 48); tg = Math.max(tg, 44); tb = Math.max(tb, 44);
+        }
+
+        const screenX = (wx - camX) * z + centerX;
+        const screenY = (row.y - camY) * z + centerY;
+        const weight = lum > 0.62 ? 700 : 600;
+        const drawPx = Math.max(4, item.fontScalePx * (0.94 + lum * 0.16) * z);
+
+        ctx.font = fontFor(item.script, drawPx, weight);
+        ctx.direction = item.isRtl ? 'rtl' : 'ltr';
+        ctx.fillStyle = `rgb(${tr | 0},${tg | 0},${tb | 0})`;
+        ctx.fillText(item.text, screenX, screenY);
+      }
+    }
+    ctx.direction = 'ltr';
+    if (cfg.glow > 0.02) applyGlow();
+  }
+
+  function renderHoverLensAndTrail(nowSec) {
+    if (isExporting || hoverTrail.length === 0 || !W || !H) return;
+
+    // Prune points older than 1.0s
+    while (hoverTrail.length > 0 && nowSec - hoverTrail[0].t > TRAIL_LIFE) {
+      hoverTrail.shift();
+    }
+    if (hoverTrail.length === 0) return;
+
+    const cam = { z: 1, camX: W * 0.5, camY: H * 0.5 };
+    const isZoomed = false;
+    const cxHalf = W * 0.5, cyHalf = H * 0.5;
+    const toSX = (wx) => wx;
+    const toSY = (wy) => wy;
+
+    // Optional luminous white/red-yellow trail ribbon (controlled by White Cursor Trail checkbox, OFF by default)
+    if (cfg.trailLine && hoverTrail.length > 1) {
+      ctx.save();
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.globalCompositeOperation = 'screen';
+      for (let i = 1; i < hoverTrail.length; i++) {
+        const a = hoverTrail[i - 1];
+        const b = hoverTrail[i];
+        const life = clamp01(1 - (nowSec - b.t) / TRAIL_LIFE);
+        if (life <= 0.01) continue;
+        const [cr, cg, cb] = sampleGlowColor(life);
+        ctx.strokeStyle = `rgba(${cr},${cg},${cb},${(life * 0.28).toFixed(3)})`;
+        ctx.lineWidth = Math.max(2.5, life * Math.min(W, H) * 0.048);
+        ctx.beginPath();
+        ctx.moveTo(toSX(a.x), toSY(a.y));
+        ctx.lineTo(toSX(b.x), toSY(b.y));
+        ctx.stroke();
+
+        // Warm white inner trail core
+        ctx.strokeStyle = `rgba(255,248,232,${(life * life * 0.36).toFixed(3)})`;
+        ctx.lineWidth = Math.max(1.2, life * 5.0);
+        ctx.beginPath();
+        ctx.moveTo(toSX(a.x), toSY(a.y));
+        ctx.lineTo(toSX(b.x), toSY(b.y));
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // Magnified glowing texts along the cursor + 1-second trail
+    const radius = Math.max(68, Math.min(W, H) * 0.185) / (isZoomed ? Math.sqrt(cam.z) : 1);
+    const radius2 = radius * radius;
+    const trailR = radius * 0.85;
+    const trailR2 = trailR * trailR;
+    const offBase = globalDriftX();
+
+    // Subtle soft golden-silver ambient glow halo behind the hovering zoom area
+    if (mouse.active) {
+      const gx = toSX(mouse.x);
+      const gy = toSY(mouse.y);
+      const gr = Math.max(40, radius * 1.45);
+      const gHalo = ctx.createRadialGradient(gx, gy, 0, gx, gy, gr);
+      gHalo.addColorStop(0.0, 'rgba(255, 224, 148, 0.24)'); // warm gold core
+      gHalo.addColorStop(0.42, 'rgba(220, 225, 232, 0.13)'); // soft silver wash
+      gHalo.addColorStop(0.76, 'rgba(235, 200, 140, 0.05)'); // fading gold edge
+      gHalo.addColorStop(1.0, 'rgba(0, 0, 0, 0)');
+      ctx.save();
+      ctx.globalCompositeOperation = 'screen';
+      ctx.fillStyle = gHalo;
+      ctx.fillRect(gx - gr, gy - gr, gr * 2, gr * 2);
+      ctx.restore();
+    }
+
+    // Compute fast bounding box around active cursor + trail to skip distant rows
+    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+    for (let i = 0; i < hoverTrail.length; i++) {
+      const pt = hoverTrail[i];
+      if (pt.x < minX) minX = pt.x;
+      if (pt.x > maxX) maxX = pt.x;
+      if (pt.y < minY) minY = pt.y;
+      if (pt.y > maxY) maxY = pt.y;
+    }
+    if (mouse.active) {
+      if (mouse.x < minX) minX = mouse.x;
+      if (mouse.x > maxX) maxX = mouse.x;
+      if (mouse.y < minY) minY = mouse.y;
+      if (mouse.y > maxY) maxY = mouse.y;
+    }
+    const pad = radius * 1.45;
+    minX -= pad; maxX += pad; minY -= pad; maxY += pad;
+
+    const stride = hoverTrail.length > 18 ? 2 : 1;
+
+    ctx.save();
+    ctx.textBaseline = 'middle';
+    ctx.textAlign = 'center';
+
+    for (let rIdx = 0; rIdx < rows.length; rIdx++) {
+      const row = rows[rIdx];
+      if (row.y < minY || row.y > maxY) continue;
+      const rowShift = (cfg.style === 'mosaic' && cfg.drift !== 0)
+        ? Math.round(offBase * (rIdx % 2 === 0 ? 1 : 0.72))
+        : offBase;
+
+      for (let j = 0; j < row.items.length; j++) {
+        const item = row.items[j];
+        const drawX = item.cx - rowShift;
+        if (drawX + item.w * 0.5 < minX || drawX - item.w * 0.5 > maxX) continue;
+
+        let heat = 0;
+        if (mouse.active) {
+          const dx = drawX - mouse.x;
+          const dy = item.y - mouse.y;
+          const d2 = dx * dx + dy * dy;
+          if (d2 < radius2 * 2.2) {
+            heat = Math.exp(-d2 / (radius2 * 0.52));
+          }
+        }
+        for (let i = 0; i < hoverTrail.length; i += stride) {
+          const pt = hoverTrail[i];
+          const life = 1 - (nowSec - pt.t) / TRAIL_LIFE;
+          if (life <= 0.04) continue;
+          const dx = drawX - pt.x;
+          const dy = item.y - pt.y;
+          const d2 = dx * dx + dy * dy;
+          if (d2 < trailR2 * 1.9) {
+            const th = life * Math.exp(-d2 / (trailR2 * 0.55)) * 0.92;
+            if (th > heat) heat = th;
+          }
+        }
+        if (heat < 0.09) continue;
+
+        const [cr, cg, cb] = sampleGlowColor(heat);
+        const scale = (1 + heat * (isZoomed ? 0.24 : 0.54)) * cam.z;
+        const drawPx = item.fontScalePx * scale;
+        const alpha = Math.min(1, heat * 1.12);
+        const screenX = toSX(drawX);
+        const screenY = toSY(item.y);
+
+        ctx.font = fontFor(item.script, drawPx, heat > 0.45 ? 800 : 700);
+        ctx.direction = item.isRtl ? 'rtl' : 'ltr';
+
+        // Crisp dark backing echo so zoomed glowing text lifts cleanly above underlying words
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = `rgba(4,4,4,${(alpha * 0.68).toFixed(3)})`;
+        ctx.fillText(item.text, screenX, screenY);
+
+        // Rich red -> light yellow -> white radiant glow with warm golden-silver bloom edge
+        ctx.shadowColor = heat > 0.72
+          ? `rgba(255, 236, 178, ${(alpha * 0.90).toFixed(3)})`
+          : `rgba(${cr},${cg},${cb},${(alpha * 0.88).toFixed(3)})`;
+        ctx.shadowBlur = 7 + heat * 16;
+        ctx.fillStyle = `rgba(${cr},${cg},${cb},${alpha.toFixed(3)})`;
+        ctx.fillText(item.text, screenX, screenY);
+      }
+    }
+    ctx.direction = 'ltr';
+    ctx.restore();
+  }
+
   function hideCursorTip() {
     cursorTip.classList.remove('show');
   }
@@ -2818,10 +3426,27 @@
     cursorTip.style.transform = `translate3d(${lx}px, ${ly}px, 0)`;
   }
 
+  // Helper: checks if an intro/outro is currently playing (or about to start for auto zoom-out)
+  function getTransitionState() {
+    if (introActive) return { inIntro: true, inOutro: false, approachingOutro: false };
+    if (mode === 'video' && Number.isFinite(video.duration) && video.duration > 0) {
+      const spec = getVideoTimelineSpec(video.duration);
+      const tPos = spec.outside ? outClock : (video.currentTime || 0);
+      const inIntro = spec.introLen > 0 && tPos < spec.introLen;
+      const inOutro = spec.outroLen > 0 && tPos > spec.totalDur - spec.outroLen;
+      const approachingOutro = spec.outroLen > 0 && tPos > spec.totalDur - spec.outroLen - 1.2;
+      return { inIntro, inOutro, approachingOutro };
+    }
+    return { inIntro: false, inOutro: false, approachingOutro: false };
+  }
+
   function updateTooltip() {
-    if (!cfg.tooltip || !mouse.active || !rows.length || !W) {
-      statusLangName.textContent = 'HOVER';
-      statusLangPhrase.textContent = 'Move cursor over text to inspect language';
+    const tr = getTransitionState();
+    if (tr.inIntro || tr.inOutro || !cfg.tooltip || !mouse.active || !rows.length || !W) {
+      if (!cfg.tooltip || !mouse.active || !rows.length || !W) {
+        statusLangName.textContent = 'HOVER';
+        statusLangPhrase.textContent = 'Move cursor over text to inspect language';
+      }
       hideCursorTip();
       return;
     }
@@ -2840,7 +3465,7 @@
         statusLangPhrase.textContent = item.text;
         statusLangPhrase.style.direction = item.isRtl ? 'rtl' : 'ltr';
         if (mouse.isMouse && window.innerWidth > 760) {
-          ctLang.textContent = item.lang.toUpperCase();
+          ctLang.textContent = item.lang;
           ctPhrase.textContent = item.text;
           ctPhrase.style.direction = item.isRtl ? 'rtl' : 'ltr';
           cursorTip.classList.add('show');
@@ -2854,40 +3479,160 @@
     hideCursorTip();
   }
 
+  function resetTrackCam(instant = false) {
+    trackCam.targetZoom = 1;
+    trackCam.targetX = 0.5;
+    trackCam.targetY = 0.5;
+    trackCam.zoomedIn = false;
+    if (instant) {
+      trackCam.zoom = 1;
+      trackCam.x = 0.5;
+      trackCam.y = 0.5;
+      cv.style.transform = '';
+    }
+  }
+
+  function updateTrackCam(dt, nowSec) {
+    if (isExporting || mode === 'landing') {
+      if (trackCam.zoom !== 1) resetTrackCam(true);
+      return;
+    }
+
+    const tr = getTransitionState();
+    // Automatically zoom out smoothly before the outro begins (even if user never clicked),
+    // and disable hover dwell zoom throughout intro and outro.
+    if (tr.inIntro || tr.inOutro) {
+      hoverTrail.length = 0;
+      hideCursorTip();
+      if (trackCam.zoom !== 1 || trackCam.targetZoom !== 1) resetTrackCam(true);
+      trackCam.lastMoveTs = nowSec;
+      return;
+    }
+    if (tr.approachingOutro) {
+      if (trackCam.zoomedIn || trackCam.targetZoom > 1) {
+        resetTrackCam(false);
+      }
+    } else if (cfg.trackZoom && trackCam.zoomedIn && mouse.active && mouse.isMouse) {
+      // Smoothly follow cursor movement across the untransformed stage viewport (zero feedback loop!)
+      const wrapRect = stageWrap.getBoundingClientRect();
+      if (wrapRect.width > 0 && wrapRect.height > 0) {
+        trackCam.targetX = clamp01((mouse.clientX - wrapRect.left) / wrapRect.width);
+        trackCam.targetY = clamp01((mouse.clientY - wrapRect.top) / wrapRect.height);
+      }
+    } else if (!cfg.trackZoom && trackCam.zoomedIn) {
+      resetTrackCam(false);
+    }
+
+    // Frame-rate independent buttery exponential damping (smooth gimbal follow when zoomed in)
+    const zoomSpeed = tr.approachingOutro ? 3.8 : (trackCam.targetZoom > trackCam.zoom ? 2.1 : 2.8);
+    const kZ = 1 - Math.exp(-dt * zoomSpeed);
+    const kP = 1 - Math.exp(-dt * (trackCam.zoomedIn ? 3.6 : 3.2));
+    const prevZ = trackCam.zoom;
+    trackCam.zoom += (trackCam.targetZoom - trackCam.zoom) * kZ;
+    trackCam.x += (trackCam.targetX - trackCam.x) * kP;
+    trackCam.y += (trackCam.targetY - trackCam.y) * kP;
+
+    if (Math.abs(trackCam.zoom - 1) < 0.002 && trackCam.targetZoom === 1) {
+      trackCam.zoom = 1;
+      trackCam.x = 0.5;
+      trackCam.y = 0.5;
+      if (prevZ !== 1) cv.style.transform = '';
+      return;
+    }
+
+    if (Math.abs(trackCam.zoom - prevZ) > 0.0001 || trackCam.zoom > 1.001) {
+      const dispW = parseFloat(cv.style.width) || cv.offsetWidth || W;
+      const dispH = parseFloat(cv.style.height) || cv.offsetHeight || H;
+      const maxTx = (trackCam.zoom - 1) * dispW * 0.5;
+      const maxTy = (trackCam.zoom - 1) * dispH * 0.5;
+      const tx = Math.max(-maxTx, Math.min(maxTx, -(trackCam.x - 0.5) * dispW * trackCam.zoom));
+      const ty = Math.max(-maxTy, Math.min(maxTy, -(trackCam.y - 0.5) * dispH * trackCam.zoom));
+      cv.style.transform = `translate3d(${tx.toFixed(2)}px, ${ty.toFixed(2)}px, 0) scale(${trackCam.zoom.toFixed(4)})`;
+    }
+  }
+
   function frame(now) {
     requestAnimationFrame(frame);
     if (isExporting || mode === 'landing') return;
     const dt = lastTime ? Math.min(0.05, (now - lastTime) / 1000) : 0.016;
     lastTime = now;
     const t = now / 1000;
+    updateTrackCam(dt, t);
 
     if (!W || !H) return;
     try {
       if (maskDirty) rebuildTextMasks();
-      const videoPaused = mode === 'video' && (video.paused || video.ended);
+      const vDurRaw = (mode === 'video' && Number.isFinite(video.duration) && video.duration > 0) ? video.duration : 0;
+      const vSpec = mode === 'video' ? getVideoTimelineSpec(vDurRaw) : null;
+      const videoPaused = mode === 'video' && (vSpec.outside ? !outPlaying : (video.paused || video.ended));
       if (cfg.drift > 0 && !videoPaused) driftClock += dt;
 
-      // For videos, intro animation is strictly synced inside the video's own timeline [0 .. introDuration]
+      // Keep redrawing smoothly while the 1-second hover trail fades out (even when paused)
+      const nowSec = performance.now() / 1000;
+      const hasTrail = hoverTrail.length > 0 && (nowSec - hoverTrail[hoverTrail.length - 1].t <= TRAIL_LIFE);
+
+      // For videos, handle both "Within Duration" and "Outside Duration" (intro before, muted, outro after)
       if (mode === 'video') {
-        const vt = video.currentTime || 0;
-        const inIntro = cfg.intro !== 'none' && vt < cfg.introDuration;
-        const isAnim = !videoPaused;
-        const needsDraw = isAnim || photoNeedsRedraw || ((cfg.theme === 'brush' || cfg.style === 'mosaic') && mouse.active);
-        if (needsDraw && captureSourceFrame(vt)) {
-          if (inIntro) {
-            const p = clamp01(vt / Math.max(0.5, cfg.introDuration));
-            renderIntro(p, vt);
-          } else if (cfg.style === 'adaptive') {
-            renderAdaptive();
-          } else if (cfg.style === 'mask') {
-            renderHDMask();
-          } else {
-            renderMosaic(vt);
+        if (vSpec.outside && outPlaying && !isSeeking) {
+          outClock += dt * video.playbackRate;
+          if (outClock >= vSpec.totalDur) {
+            if (loopBtn.classList.contains('active')) {
+              outClock = 0;
+              video.currentTime = 0;
+            } else {
+              outClock = vSpec.totalDur;
+              outPlaying = false;
+              video.pause();
+              syncPlayIcons();
+            }
           }
-          photoNeedsRedraw = false;
+          // Drive underlying video cleanly during middle body segment only
+          const bodyStart = vSpec.introLen;
+          const bodyEnd = vSpec.introLen + vSpec.clipDur;
+          if (outClock < bodyStart) {
+            if (!video.paused) video.pause();
+            if (Math.abs(video.currentTime) > 0.04) video.currentTime = 0;
+          } else if (outClock <= bodyEnd) {
+            const wantT = Math.min(Math.max(0, vSpec.clipDur - 0.02), outClock - bodyStart);
+            if (Math.abs(video.currentTime - wantT) > 0.22) video.currentTime = wantT;
+            if (video.paused) video.play().catch(() => {});
+          } else {
+            if (!video.paused) video.pause();
+            const endT = Math.max(0, vSpec.clipDur - 0.04);
+            if (Math.abs(video.currentTime - endT) > 0.08) video.currentTime = endT;
+          }
+        }
+
+        const tPos = vSpec.outside ? outClock : (video.currentTime || 0);
+        const inIntro = vSpec.introLen > 0 && tPos < vSpec.introLen;
+        const inOutro = vSpec.outroLen > 0 && tPos > vSpec.totalDur - vSpec.outroLen;
+        const isAnim = !videoPaused;
+        const needsDraw = isAnim || photoNeedsRedraw || hasTrail || ((cfg.theme === 'brush' || cfg.style === 'mosaic') && mouse.active);
+        if (needsDraw && captureSourceFrame(tPos)) {
+          if (inIntro) {
+            hoverTrail.length = 0;
+            const p = clamp01(tPos / Math.max(0.4, vSpec.introLen));
+            renderIntro(p, tPos);
+          } else if (inOutro) {
+            hoverTrail.length = 0;
+            const pOut = clamp01((tPos - (vSpec.totalDur - vSpec.outroLen)) / Math.max(0.4, vSpec.outroLen));
+            renderZoomEffect(pOut, tPos, 'in');
+          } else {
+            if (cfg.style === 'adaptive') {
+              renderAdaptive();
+            } else if (cfg.style === 'mask') {
+              renderHDMask();
+            } else {
+              renderMosaic(tPos);
+            }
+            renderHoverLensAndTrail(nowSec);
+          }
+          photoNeedsRedraw = !inIntro && !inOutro && hasTrail;
         }
         introActive = false;
       } else if (introActive) {
+        hoverTrail.length = 0;
+        hideCursorTip();
         introElapsed += dt;
         const p = clamp01(introElapsed / Math.max(0.5, cfg.introDuration));
         if (captureSourceFrame(t)) {
@@ -2903,7 +3648,7 @@
         }
       } else {
         const isAnim = mode === 'camera';
-        const needsDraw = isAnim || photoNeedsRedraw || cfg.drift > 0 || ((cfg.theme === 'brush' || cfg.style === 'mosaic') && mouse.active);
+        const needsDraw = isAnim || photoNeedsRedraw || hasTrail || cfg.drift > 0 || ((cfg.theme === 'brush' || cfg.style === 'mosaic') && mouse.active);
         if (needsDraw && captureSourceFrame(t)) {
           if (cfg.style === 'adaptive') {
             renderAdaptive();
@@ -2912,13 +3657,16 @@
           } else {
             renderMosaic(t);
           }
-          photoNeedsRedraw = false;
+          renderHoverLensAndTrail(nowSec);
+          photoNeedsRedraw = hasTrail;
         }
       }
 
       if (mode === 'video' && !isSeeking && Number.isFinite(video.duration) && video.duration > 0) {
-        seekEl.value = String(Math.round((video.currentTime / video.duration) * 1000));
-        timeLabel.textContent = `${formatTime(video.currentTime)} / ${formatTime(video.duration)}`;
+        const spec = getVideoTimelineSpec(video.duration);
+        const curT = spec.outside ? outClock : video.currentTime;
+        seekEl.value = String(Math.round(clamp01(curT / Math.max(0.01, spec.totalDur)) * 1000));
+        timeLabel.textContent = `${formatTime(curT)} / ${formatTime(spec.totalDur)}`;
       }
     } catch (err) {
       console.error('Render frame error:', err);
@@ -2934,7 +3682,8 @@
   }
 
   function syncPlayIcons() {
-    const playing = !video.paused && !video.ended;
+    const isOutside = mode === 'video' && cfg.introTiming === 'outside' && cfg.intro !== 'none';
+    const playing = isOutside ? outPlaying : (!video.paused && !video.ended);
     playIcon.style.display = playing ? 'none' : 'block';
     pauseIcon.style.display = playing ? 'block' : 'none';
   }
@@ -2972,20 +3721,29 @@
       fileMeta.textContent = `VIDEO · ${file.name}`;
       video.srcObject = null;
       video.src = objectUrl;
-      video.muted = false;
-      volLabel.textContent = 'SND';
+      userMuted = false;
+      syncAudioMuteForTiming();
+      outClock = 0;
+      outPlaying = cfg.introTiming === 'outside' && cfg.intro !== 'none';
       video.loop = loopBtn.classList.contains('active');
       video.playbackRate = speedOptions[speedIdx];
       video.onloadedmetadata = () => {
         fitDimensions(video.videoWidth || 640, video.videoHeight || 360);
         videoBar.classList.add('show');
-        timeLabel.textContent = `00:00 / ${formatTime(video.duration)}`;
+        const spec = getVideoTimelineSpec(video.duration || 0);
+        timeLabel.textContent = `00:00 / ${formatTime(spec.totalDur)}`;
         expTrimStart.value = '0';
         expTrimEnd.max = String(video.duration.toFixed(1));
         expTrimEnd.value = String(video.duration.toFixed(1));
         expTrimStart.max = String(Math.max(0, video.duration - 0.1).toFixed(1));
         video.currentTime = 0;
-        video.play().then(syncPlayIcons).catch(() => { syncPlayIcons(); toast('Click Play to start video'); });
+        if (spec.outside) {
+          outClock = 0;
+          outPlaying = true;
+          syncPlayIcons();
+        } else {
+          video.play().then(syncPlayIcons).catch(() => { syncPlayIcons(); toast('Click Play to start video'); });
+        }
         openInspector();
         toast('Video loaded');
       };
@@ -3028,6 +3786,7 @@
   }
 
   function startDemo(replayAnim = true) {
+    resetTrackCam(true);
     stopCamera();
     video.pause();
     introActive = false;
@@ -3106,17 +3865,23 @@
   }
 
   function getExportDuration() {
-    return getTrimRange().duration;
+    const base = getTrimRange().duration;
+    if (mode === 'video' && expIntro.checked && cfg.intro !== 'none' && cfg.introTiming === 'outside') {
+      return getVideoTimelineSpec(base).totalDur;
+    }
+    return base;
   }
 
   function updateExportSummary() {
     const { w, h } = computeExportDims();
     const fps = Number(expFps.value) || 30;
     const trim = getTrimRange();
-    const dur = trim.duration;
+    const isOutside = mode === 'video' && expIntro.checked && cfg.intro !== 'none' && cfg.introTiming === 'outside';
+    const expSpec = isOutside ? getVideoTimelineSpec(trim.duration) : { introLen: 0, outroLen: 0, clipDur: trim.duration, totalDur: trim.duration };
+    const dur = expSpec.totalDur;
     const frames = Math.max(1, Math.round(dur * fps));
     const vBps = Number(expBitrate.value) || 12000000;
-    const formatHasAudio = selectedFormat !== 'mp4-h264-silent';
+    const formatHasAudio = selectedFormat !== 'mp4-h264-silent' && !isOutside;
     const wantAudio = formatHasAudio && mode === 'video' && expAudio.checked;
     const estMB = ((vBps + (wantAudio ? 128000 : 0)) * dur) / 8 / (1024 * 1024);
 
@@ -3158,6 +3923,7 @@
 
   function openExportModal() {
     if (isExporting) return;
+    resetTrackCam(true);
     if (mode === 'landing') {
       toast('Select an image or video first');
       return;
@@ -3285,13 +4051,16 @@
     }
 
     const isMp4 = selectedFormat.startsWith('mp4');
-    const wantAudio = selectedFormat !== 'mp4-h264-silent' && mode === 'video' && expAudio.checked && Boolean(currentFile);
+    const useIntro = expIntro.checked && cfg.intro !== 'none';
+    const isOutside = mode === 'video' && useIntro && cfg.introTiming === 'outside';
+    const wantAudio = selectedFormat !== 'mp4-h264-silent' && !isOutside && mode === 'video' && expAudio.checked && Boolean(currentFile);
     const { w: expW, h: expH } = computeExportDims();
     const fps = Number(expFps.value) || 30;
     const bitrate = Number(expBitrate.value) || 12000000;
-    const dur = getExportDuration();
+    const trimInfo = getTrimRange();
+    const expSpec = isOutside ? getVideoTimelineSpec(trimInfo.duration) : { outside: false, introLen: useIntro ? Math.min(cfg.introDuration, trimInfo.duration * 0.45) : 0, outroLen: (useIntro && cfg.intro === 'zoomio' && trimInfo.duration > Math.min(cfg.introDuration, trimInfo.duration * 0.45) * 1.15) ? Math.min(cfg.introDuration, trimInfo.duration * 0.45) : 0, clipDur: trimInfo.duration, totalDur: trimInfo.duration };
+    const dur = expSpec.totalDur;
     const totalFrames = Math.max(1, Math.round(dur * fps));
-    const useIntro = expIntro.checked && cfg.intro !== 'none';
     const frameDurUs = Math.round(1e6 / fps);
 
     // Save preview state
@@ -3402,14 +4171,25 @@
 
         const tSec = i / fps;
         if (mode === 'video') {
-          await seekVideoExact(Math.min(Math.max(0, video.duration - 0.01), trimStart + tSec));
+          let srcT = trimStart + tSec;
+          if (expSpec.outside) {
+            if (tSec < expSpec.introLen) srcT = trimStart;
+            else if (tSec > expSpec.introLen + expSpec.clipDur) srcT = trimStart + expSpec.clipDur;
+            else srcT = trimStart + (tSec - expSpec.introLen);
+          }
+          await seekVideoExact(Math.min(Math.max(0, video.duration - 0.01), srcT));
         }
         captureSourceFrame(trimStart + tSec);
 
         const expDrift = globalDriftX(tSec);
-        if (useIntro && tSec < cfg.introDuration) {
-          const p = clamp01(tSec / Math.max(0.5, cfg.introDuration));
+        const inExpIntro = useIntro && expSpec.introLen > 0 && tSec < expSpec.introLen;
+        const inExpOutro = useIntro && expSpec.outroLen > 0 && tSec > dur - expSpec.outroLen;
+        if (inExpIntro) {
+          const p = clamp01(tSec / Math.max(0.4, expSpec.introLen));
           renderIntro(p, tSec, expDrift);
+        } else if (inExpOutro) {
+          const pOut = clamp01((tSec - (dur - expSpec.outroLen)) / Math.max(0.4, expSpec.outroLen));
+          renderZoomEffect(pOut, tSec, 'in', expDrift);
         } else {
           if (cfg.style === 'adaptive') renderAdaptive(expDrift);
           else if (cfg.style === 'mask') renderHDMask(expDrift);
@@ -3579,9 +4359,16 @@
       return;
     }
     if (mode === 'video') {
+      outClock = 0;
       video.currentTime = 0;
       photoNeedsRedraw = true;
-      video.play().then(syncPlayIcons).catch(() => {});
+      if (cfg.introTiming === 'outside') {
+        outPlaying = true;
+        video.pause();
+        syncPlayIcons();
+      } else {
+        video.play().then(syncPlayIcons).catch(() => {});
+      }
       return;
     }
     triggerIntro();
@@ -3652,11 +4439,42 @@
     if (!b) return;
     cfg.intro = b.dataset.intro;
     for (const btn of e.currentTarget.querySelectorAll('button')) btn.classList.toggle('active', btn === b);
+    syncZoomLangVisibility();
+    if (cfg.intro === 'zoomout' || cfg.intro === 'zoomio') {
+      populateZoomLanguages();
+      pickFocusItem();
+    }
     if (mode === 'video' && cfg.intro !== 'none') {
+      outClock = 0;
       video.currentTime = 0;
       photoNeedsRedraw = true;
-      video.play().then(syncPlayIcons).catch(() => {});
+      if (cfg.introTiming === 'outside') {
+        outPlaying = true;
+        video.pause();
+        syncPlayIcons();
+      } else {
+        video.play().then(syncPlayIcons).catch(() => {});
+      }
     } else {
+      triggerIntro();
+    }
+  });
+
+  zoomLangSel.addEventListener('change', () => {
+    cfg.zoomLang = zoomLangSel.value;
+    pickFocusItem();
+    if (mode === 'video' && (cfg.intro === 'zoomout' || cfg.intro === 'zoomio')) {
+      outClock = 0;
+      video.currentTime = 0;
+      photoNeedsRedraw = true;
+      if (cfg.introTiming === 'outside') {
+        outPlaying = true;
+        video.pause();
+        syncPlayIcons();
+      } else {
+        video.play().then(syncPlayIcons).catch(() => {});
+      }
+    } else if (cfg.intro === 'zoomout' || cfg.intro === 'zoomio') {
       triggerIntro();
     }
   });
@@ -3729,6 +4547,15 @@
     cfg.tooltip = e.target.checked;
     if (!cfg.tooltip) updateTooltip();
   });
+  document.getElementById('opt-track-zoom').addEventListener('change', (e) => {
+    cfg.trackZoom = e.target.checked;
+    if (!cfg.trackZoom) resetTrackCam(false);
+    else toast('Click canvas to zoom in · click again to zoom out');
+  });
+  document.getElementById('opt-trail-line').addEventListener('change', (e) => {
+    cfg.trailLine = e.target.checked;
+    photoNeedsRedraw = true;
+  });
 
   document.getElementById('shuffle-btn').addEventListener('click', () => {
     layoutSeed = Math.floor(Math.random() * 1e9);
@@ -3741,11 +4568,19 @@
     document.getElementById('opt-mirror').checked = cfg.mirror;
     document.getElementById('opt-invert').checked = cfg.invert;
     document.getElementById('opt-tooltip').checked = cfg.tooltip;
+    document.getElementById('opt-track-zoom').checked = cfg.trackZoom;
+    document.getElementById('opt-trail-line').checked = cfg.trailLine;
+    resetTrackCam(false);
     for (const b of document.querySelectorAll('#style-seg button')) b.classList.toggle('active', b.dataset.style === cfg.style);
     for (const b of document.querySelectorAll('#intro-seg button')) b.classList.toggle('active', b.dataset.intro === cfg.intro);
     for (const b of document.querySelectorAll('#theme-swatches button')) b.classList.toggle('active', b.dataset.theme === cfg.theme);
     for (const b of document.querySelectorAll('#lang-seg button')) b.classList.toggle('active', b.dataset.langs === cfg.langs);
     for (const b of document.querySelectorAll('#drift-seg button')) b.classList.toggle('active', Number(b.dataset.drift) === cfg.drift);
+    for (const b of document.querySelectorAll('#intro-timing-seg button')) b.classList.toggle('active', b.dataset.timing === cfg.introTiming);
+    syncAudioMuteForTiming();
+    syncZoomLangVisibility();
+    populateZoomLanguages();
+    pickFocusItem();
     customWrap.classList.remove('show');
     maskDirty = true;
     photoNeedsRedraw = true;
@@ -3753,8 +4588,42 @@
   });
 
   // Video transport
+  document.getElementById('intro-timing-seg').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-timing]');
+    if (!b) return;
+    cfg.introTiming = b.dataset.timing;
+    for (const btn of e.currentTarget.querySelectorAll('button')) btn.classList.toggle('active', btn === b);
+    syncAudioMuteForTiming();
+    if (mode === 'video') {
+      outClock = 0;
+      video.currentTime = 0;
+      if (cfg.introTiming === 'outside' && cfg.intro !== 'none') {
+        outPlaying = true;
+        video.pause();
+      } else {
+        outPlaying = false;
+        video.play().catch(() => {});
+      }
+      syncPlayIcons();
+      photoNeedsRedraw = true;
+    }
+    toast(cfg.introTiming === 'outside' ? 'Outside mode: audio muted' : 'Within mode: synced with audio');
+  });
+
   document.getElementById('play-btn').addEventListener('click', () => {
     if (mode !== 'video') return;
+    const spec = getVideoTimelineSpec(video.duration || 0);
+    if (spec.outside) {
+      if (outPlaying) {
+        outPlaying = false;
+        video.pause();
+      } else {
+        if (outClock >= spec.totalDur - 0.05) { outClock = 0; video.currentTime = 0; }
+        outPlaying = true;
+      }
+      syncPlayIcons();
+      return;
+    }
     if (video.paused || video.ended) {
       if (video.ended) video.currentTime = 0;
       video.play().then(syncPlayIcons).catch(() => {});
@@ -3769,15 +4638,29 @@
   seekEl.addEventListener('input', () => {
     if (mode !== 'video' || !Number.isFinite(video.duration)) return;
     isSeeking = true;
-    video.currentTime = (Number(seekEl.value) / 1000) * video.duration;
-    timeLabel.textContent = `${formatTime(video.currentTime)} / ${formatTime(video.duration)}`;
+    const spec = getVideoTimelineSpec(video.duration);
+    const targetT = (Number(seekEl.value) / 1000) * spec.totalDur;
+    if (spec.outside) {
+      outClock = targetT;
+      if (targetT < spec.introLen) video.currentTime = 0;
+      else if (targetT > spec.introLen + spec.clipDur) video.currentTime = Math.max(0, spec.clipDur - 0.04);
+      else video.currentTime = targetT - spec.introLen;
+      timeLabel.textContent = `${formatTime(outClock)} / ${formatTime(spec.totalDur)}`;
+    } else {
+      video.currentTime = targetT;
+      timeLabel.textContent = `${formatTime(video.currentTime)} / ${formatTime(video.duration)}`;
+    }
     photoNeedsRedraw = true;
   });
   seekEl.addEventListener('change', () => { isSeeking = false; });
 
   document.getElementById('mute-btn').addEventListener('click', () => {
-    video.muted = !video.muted;
-    volLabel.textContent = video.muted ? 'MUTE' : 'SND';
+    if (cfg.introTiming === 'outside') {
+      toast('Audio is muted in Outside Duration mode');
+      return;
+    }
+    userMuted = !userMuted;
+    syncAudioMuteForTiming();
   });
   loopBtn.addEventListener('click', () => {
     const next = !loopBtn.classList.contains('active');
@@ -3790,6 +4673,56 @@
     speedBtn.textContent = `${speedOptions[speedIdx]}×`;
   });
 
+  // Clean Fullscreen (hides all UI including timeline, status bar, inspector & buttons)
+  function refitActiveMedia() {
+    setTimeout(() => {
+      if (mode === 'image' && sourceImage) fitDimensions(sourceNaturalW, sourceNaturalH);
+      else if ((mode === 'video' || mode === 'camera') && video.videoWidth) fitDimensions(sourceNaturalW, sourceNaturalH);
+    }, 30);
+  }
+
+  function enterCleanFullscreen() {
+    if (mode === 'landing') return;
+    document.body.classList.add('clean-fs');
+    hideCursorTip();
+    const el = document.documentElement;
+    if (el.requestFullscreen && !document.fullscreenElement) {
+      el.requestFullscreen().catch(() => {});
+    }
+    refitActiveMedia();
+  }
+
+  function exitCleanFullscreen() {
+    document.body.classList.remove('clean-fs');
+    if (document.fullscreenElement && document.exitFullscreen) {
+      document.exitFullscreen().catch(() => {});
+    }
+    refitActiveMedia();
+  }
+
+  function toggleCleanFullscreen() {
+    if (document.body.classList.contains('clean-fs') || document.fullscreenElement) {
+      exitCleanFullscreen();
+    } else {
+      enterCleanFullscreen();
+    }
+  }
+
+  document.getElementById('fullscreen-btn').addEventListener('click', toggleCleanFullscreen);
+  document.addEventListener('fullscreenchange', () => {
+    if (!document.fullscreenElement && document.body.classList.contains('clean-fs')) {
+      document.body.classList.remove('clean-fs');
+      refitActiveMedia();
+    } else {
+      refitActiveMedia();
+    }
+  });
+  cv.addEventListener('dblclick', () => {
+    if (document.body.classList.contains('clean-fs') || document.fullscreenElement) {
+      exitCleanFullscreen();
+    }
+  });
+
   // Hover language inspection (desktop cursor-following tag + status bar)
   function updatePointer(clientX, clientY, pointerType = 'mouse') {
     const r = cv.getBoundingClientRect();
@@ -3800,10 +4733,46 @@
     mouse.x = (clientX - r.left) * (W / r.width);
     mouse.y = (clientY - r.top) * (H / r.height);
     mouse.active = mouse.x >= 0 && mouse.x <= W && mouse.y >= 0 && mouse.y <= H;
+    if (mouse.active && !isExporting) {
+      const tr = getTransitionState();
+      const nowSec = performance.now() / 1000;
+      if (tr.inIntro || tr.inOutro) {
+        hoverTrail.length = 0;
+        trackCam.lastMoveTs = nowSec;
+      } else {
+        const last = hoverTrail[hoverTrail.length - 1];
+        if (!last || Math.hypot(mouse.x - last.x, mouse.y - last.y) >= 4 || nowSec - last.t > 0.05) {
+          hoverTrail.push({ x: mouse.x, y: mouse.y, t: nowSec });
+          if (hoverTrail.length > 72) hoverTrail.shift();
+        }
+        // Track stillness in screen space so smooth canvas zooming never resets the 0.5s dwell timer
+        if (Math.hypot(clientX - trackCam.stillX, clientY - trackCam.stillY) > 6) {
+          trackCam.stillX = clientX;
+          trackCam.stillY = clientY;
+          trackCam.lastMoveTs = nowSec;
+        }
+        photoNeedsRedraw = true;
+      }
+    }
     updateTooltip();
   }
   cv.addEventListener('pointermove', (e) => updatePointer(e.clientX, e.clientY, e.pointerType));
   cv.addEventListener('pointerdown', (e) => updatePointer(e.clientX, e.clientY, e.pointerType));
+  cv.addEventListener('click', (e) => {
+    if (!cfg.trackZoom || isExporting || mode === 'landing') return;
+    const tr = getTransitionState();
+    if (tr.inIntro || tr.inOutro || tr.approachingOutro) return;
+    if (trackCam.zoomedIn || trackCam.targetZoom > 1.05) {
+      resetTrackCam(false);
+    } else {
+      const r = cv.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      trackCam.targetZoom = 2.8;
+      trackCam.targetX = clamp01((e.clientX - r.left) / r.width);
+      trackCam.targetY = clamp01((e.clientY - r.top) / r.height);
+      trackCam.zoomedIn = true;
+    }
+  });
   cv.addEventListener('pointerleave', () => {
     mouse.active = false;
     mouse.x = mouse.y = -9999;
@@ -3826,8 +4795,12 @@
   // Keyboard shortcuts
   window.addEventListener('keydown', (e) => {
     if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || e.target.tagName === 'TEXTAREA') return;
-    if (e.key === 'Escape' && exportBackdrop.classList.contains('open') && !isExporting) {
+    if (e.key === 'Escape' && document.body.classList.contains('clean-fs')) {
+      exitCleanFullscreen();
+    } else if (e.key === 'Escape' && exportBackdrop.classList.contains('open') && !isExporting) {
       closeExportModal();
+    } else if (e.key === 'f' || e.key === 'F') {
+      toggleCleanFullscreen();
     } else if (e.code === 'Space' && mode === 'video' && !exportBackdrop.classList.contains('open')) {
       e.preventDefault();
       document.getElementById('play-btn').click();
@@ -3854,6 +4827,8 @@
   });
 
   // Boot cleanly on the lightweight dot-matrix grid landing screen
+  syncZoomLangVisibility();
+  populateZoomLanguages();
   startDemo(true);
   loadFonts();
   requestAnimationFrame(frame);
