@@ -1213,6 +1213,180 @@
   }
   .spec-input:focus { border-color: var(--accent); }
 
+  /* Reel Export Mode & Scene Flow Cards */
+  #export-modal.reel-mode { max-width: 590px; }
+  #reel-config-row { display: none; }
+  #export-modal.reel-mode #reel-config-row { display: block; }
+  .reel-opts-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px 14px;
+    margin-bottom: 12px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--line);
+  }
+  .reel-opts-grid .check-row { margin: 0; font-size: 11px; }
+  .reel-zoom-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    grid-column: span 2;
+    margin-top: 2px;
+  }
+  .reel-zoom-row label {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .reel-zoom-row .spec-select {
+    width: 132px;
+    padding: 6px 8px;
+    font-size: 10.5px;
+  }
+  #reel-flow-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .reel-flow-card {
+    background: var(--bg);
+    border: 1px solid var(--line-strong);
+    padding: 10px 12px 11px;
+  }
+  .reel-flow-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 9px;
+  }
+  .reel-flow-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+  .reel-flow-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .reel-path-select {
+    appearance: none;
+    -webkit-appearance: none;
+    background: var(--surface);
+    border: 1px solid var(--line-strong);
+    border-radius: 0;
+    color: var(--ink);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    padding: 3px 8px;
+    outline: none;
+    cursor: pointer;
+  }
+  .reel-path-select:focus { border-color: var(--accent); }
+  .reel-flow-remove {
+    background: transparent;
+    border: 1px solid var(--line);
+    color: var(--dim);
+    width: 22px;
+    height: 22px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    line-height: 1;
+    padding: 0;
+  }
+  .reel-flow-remove:hover {
+    color: #ff8a65;
+    border-color: #6b3416;
+    background: #1a0d06;
+  }
+  .reel-points-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+  .reel-pt-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .reel-pt-field label {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--dim);
+    white-space: nowrap;
+  }
+  .reel-pt-field .pt-num {
+    color: var(--accent);
+    margin-right: 3px;
+  }
+  .reel-pt-field .spec-input {
+    padding: 6px 7px;
+    font-size: 11px;
+  }
+  .reel-flow-summary {
+    margin-top: 8px;
+    padding-top: 6px;
+    border-top: 1px dashed #1f1f1f;
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    color: var(--muted);
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    font-variant-numeric: tabular-nums;
+  }
+  .reel-flow-summary.invalid { color: #ff9e78; }
+  #reel-add-flow-btn {
+    width: 100%;
+    margin-top: 10px;
+    min-height: 34px;
+    padding: 7px 12px;
+    border-style: dashed;
+    border-color: var(--line-strong);
+    color: var(--ink);
+    font-size: 10.5px;
+  }
+  #reel-add-flow-btn:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: #140f0c;
+  }
+  #reel-warn {
+    display: none;
+    margin-top: 9px;
+    padding: 7px 9px;
+    border: 1px solid #6b3416;
+    background: #1a0d06;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: #ffb28a;
+    line-height: 1.45;
+  }
+  #reel-warn.show { display: block; }
+  .cmd.reel-btn {
+    border-left: 1px solid var(--line-strong);
+    color: var(--ink);
+  }
+  .cmd.reel-btn:hover {
+    background: #1b1411;
+    color: var(--accent);
+  }
+
   /* Hide UI mode (press H) & Clean Fullscreen (timeline button / press F) */
   body.ui-hidden #topbar,
   body.ui-hidden #inspector,
@@ -1293,9 +1467,13 @@
     #time-label { font-size: 9.5px; }
 
     .spec-grid, .summary-table { grid-template-columns: 1fr; }
+    .reel-points-grid { grid-template-columns: repeat(2, 1fr); }
+    .reel-opts-grid { grid-template-columns: 1fr; }
+    .reel-zoom-row { grid-column: span 1; }
     .modal-foot .flat-btn { flex: 1; }
     #export-backdrop { padding: 0; align-items: flex-end; }
-    #export-modal {
+    #export-modal,
+    #export-modal.reel-mode {
       max-width: 100%;
       max-height: 92dvh;
       border-left: 0;
@@ -1338,6 +1516,11 @@
       <button class="cmd accent mobile-short-export" id="export-open-btn" title="Export rendered video (E)">
         <span class="exp-full">Export Video</span>
         <span class="exp-short">Export</span>
+      </button>
+      <button class="cmd reel-btn mobile-short-export" id="reel-open-btn" title="Export Reel with scripted hover &amp; zoom scenes">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18"/><line x1="3" y1="8.5" x2="21" y2="8.5"/><line x1="9" y1="3" x2="7.5" y2="8.5"/><line x1="15.5" y1="3" x2="14" y2="8.5"/><polygon points="10.2 12 15.8 15.2 10.2 18.4" fill="currentColor" stroke="none"/></svg>
+        <span class="exp-full">Export Reel</span>
+        <span class="exp-short">Reel</span>
       </button>
       <button class="cmd" id="settings-btn" title="Toggle controls inspector">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/><rect x="8" y="5" width="3" height="4" fill="currentColor"/><rect x="14" y="10" width="3" height="4" fill="currentColor"/><rect x="7" y="15" width="3" height="4" fill="currentColor"/></svg>
@@ -1568,7 +1751,7 @@
       <div class="modal-head-left">
         <span class="brand-mark"></span>
         <span class="modal-title" id="export-modal-title">Export Video</span>
-        <span class="modal-tag">OFFLINE RENDER</span>
+        <span class="modal-tag" id="export-modal-tag">OFFLINE RENDER</span>
       </div>
       <button class="insp-close" id="export-close-btn" aria-label="Close export dialog">×</button>
     </div>
@@ -1634,6 +1817,8 @@
               <option value="6" selected>6 seconds</option>
               <option value="10">10 seconds</option>
               <option value="15">15 seconds</option>
+              <option value="20">20 seconds</option>
+              <option value="30">30 seconds</option>
             </select>
           </div>
         </div>
@@ -1664,6 +1849,39 @@
             </div>
           </div>
         </div>
+      </div>
+
+      <div class="modal-row" id="reel-config-row">
+        <div class="modal-label"><span>Reel Scene Flows</span><span>4 POINTS PER FLOW</span></div>
+        <div class="reel-opts-grid">
+          <label class="check-row">
+            <span>Show Pointer Cursor</span>
+            <input type="checkbox" id="reel-show-cursor" checked>
+          </label>
+          <label class="check-row">
+            <span>Language Tip Capsule</span>
+            <input type="checkbox" id="reel-show-tip" checked>
+          </label>
+          <label class="check-row">
+            <span>Hover Glow &amp; Trail</span>
+            <input type="checkbox" id="reel-show-trail" checked>
+          </label>
+          <label class="check-row">
+            <span>Click Ripple Ring</span>
+            <input type="checkbox" id="reel-show-ripple" checked>
+          </label>
+          <div class="reel-zoom-row">
+            <label for="reel-zoom-level">Zoom Level</label>
+            <select class="spec-select" id="reel-zoom-level">
+              <option value="2.2">2.2× Subtle</option>
+              <option value="2.8" selected>2.8× Standard</option>
+              <option value="3.5">3.5× Close-Up</option>
+            </select>
+          </div>
+        </div>
+        <div id="reel-flow-list"></div>
+        <button type="button" class="flat-btn" id="reel-add-flow-btn">+ Add Another Flow</button>
+        <div id="reel-warn"></div>
       </div>
 
       <div class="modal-row">
@@ -1896,12 +2114,24 @@
 
   // Export modal refs
   const exportBackdrop = document.getElementById('export-backdrop');
+  const exportModal = document.getElementById('export-modal');
+  const exportModalTitle = document.getElementById('export-modal-title');
+  const exportModalTag = document.getElementById('export-modal-tag');
   const exportForm = document.getElementById('export-form');
   const exportProgress = document.getElementById('export-progress');
   const exportWarn = document.getElementById('export-warn');
   const exportStartBtn = document.getElementById('export-start-btn');
   const exportCancelBtn = document.getElementById('export-cancel-btn');
   const exportCloseBtn = document.getElementById('export-close-btn');
+  const reelOpenBtn = document.getElementById('reel-open-btn');
+  const reelShowCursor = document.getElementById('reel-show-cursor');
+  const reelShowTip = document.getElementById('reel-show-tip');
+  const reelShowTrail = document.getElementById('reel-show-trail');
+  const reelShowRipple = document.getElementById('reel-show-ripple');
+  const reelZoomLevel = document.getElementById('reel-zoom-level');
+  const reelFlowList = document.getElementById('reel-flow-list');
+  const reelAddFlowBtn = document.getElementById('reel-add-flow-btn');
+  const reelWarn = document.getElementById('reel-warn');
   const expRes = document.getElementById('exp-res');
   const expFps = document.getElementById('exp-fps');
   const expBitrate = document.getElementById('exp-bitrate');
@@ -1946,6 +2176,10 @@
   const glowCtx = glowCv.getContext('2d');
   const introBaseCanvas = document.createElement('canvas');
   const introBaseCtx = introBaseCanvas.getContext('2d');
+  const reelSnapCv = document.createElement('canvas');
+  const reelSnapCtx = reelSnapCv.getContext('2d');
+  const reelVecCv = document.createElement('canvas');
+  const reelVecCtx = reelVecCv.getContext('2d');
 
   // State
   const DEFAULTS = {
@@ -2019,10 +2253,17 @@
 
   // Export state
   let selectedFormat = 'mp4-h264-aac';
+  let exportMode = 'standard'; // 'standard' | 'reel'
   let isExporting = false;
+  let reelRendering = false;
   let exportCancelled = false;
   let lastExportBlob = null;
   let lastExportName = '';
+  let reelNextFlowId = 2;
+  let reelFlowsInitialized = false;
+  let reelFlows = [
+    { id: 1, hoverStart: 5, zoomIn: 8, slideEnd: 12, zoomOut: 13, path: 'auto' }
+  ];
 
   // Controls drawer starts closed by default; opens automatically after selecting media
   function openInspector() {
@@ -2543,7 +2784,7 @@
     const isColor = theme === 'color';
     const isBrush = theme === 'brush';
     const brushR2 = Math.pow(Math.min(W, H) * 0.16, 2);
-    const mx = mouse.x, my = mouse.y, mActive = mouse.active && !isExporting;
+    const mx = mouse.x, my = mouse.y, mActive = mouse.active && (!isExporting || reelRendering);
     const bgR = 4, bgG = 4, bgB = 4;
 
     let idx = 0;
@@ -2652,7 +2893,7 @@
     compCtx.globalCompositeOperation = 'source-over';
     ctx.drawImage(compCv, 0, 0);
 
-    if (cfg.theme === 'brush' && mouse.active && !isExporting) {
+    if (cfg.theme === 'brush' && mouse.active && (!isExporting || reelRendering)) {
       const rad = Math.min(W, H) * 0.22;
       compCtx.save();
       compCtx.clearRect(0, 0, W, H);
@@ -2696,7 +2937,7 @@
     const theme = cfg.theme;
     const offBase = overrideDrift !== null ? overrideDrift : globalDriftX();
     const hoverR2 = Math.pow(Math.min(W, H) * 0.16, 2);
-    const mActive = mouse.active && !isExporting;
+    const mActive = mouse.active && (!isExporting || reelRendering);
 
     ctx.textBaseline = 'middle';
     ctx.textAlign = 'center';
@@ -3190,9 +3431,10 @@
     return { z, camX, camY, halfW, halfH };
   }
 
-  function renderCursorZoomView() {
-    const { z, camX, camY, halfW, halfH } = getTrackCamState();
-    const offBase = globalDriftX();
+  function renderCursorZoomView(overrideCam = null, overrideDrift = null, targetCtx = null) {
+    const outCtx = targetCtx || ctx;
+    const { z, camX, camY, halfW, halfH } = overrideCam || getTrackCamState();
+    const offBase = overrideDrift !== null ? overrideDrift : globalDriftX();
     const srcData = srcCtx.getImageData(0, 0, W, H).data;
     const contrast = cfg.contrast;
     const brightness = cfg.brightness;
@@ -3205,18 +3447,18 @@
     const centerX = W * 0.5;
     const centerY = H * 0.5;
 
-    ctx.fillStyle = '#040404';
-    ctx.fillRect(0, 0, W, H);
+    outCtx.fillStyle = '#040404';
+    outCtx.fillRect(0, 0, W, H);
 
     // Optional faint photo ghost mapped cleanly into zoomed world coordinates
     if (cfg.ghost > 0.001) {
-      ctx.save();
-      ctx.globalAlpha = cfg.ghost;
-      ctx.translate(centerX, centerY);
-      ctx.scale(z, z);
-      ctx.translate(-camX, -camY);
-      ctx.drawImage(srcCv, 0, 0, W, H);
-      ctx.restore();
+      outCtx.save();
+      outCtx.globalAlpha = cfg.ghost;
+      outCtx.translate(centerX, centerY);
+      outCtx.scale(z, z);
+      outCtx.translate(-camX, -camY);
+      outCtx.drawImage(srcCv, 0, 0, W, H);
+      outCtx.restore();
     }
 
     const minWX = camX - halfW - 60;
@@ -3224,8 +3466,8 @@
     const minWY = camY - halfH - 36;
     const maxWY = camY + halfH + 36;
 
-    ctx.textBaseline = 'middle';
-    ctx.textAlign = 'center';
+    outCtx.textBaseline = 'middle';
+    outCtx.textAlign = 'center';
 
     for (let rIdx = 0; rIdx < rows.length; rIdx++) {
       const row = rows[rIdx];
@@ -3271,33 +3513,37 @@
         const weight = lum > 0.62 ? 700 : 600;
         const drawPx = Math.max(4, item.fontScalePx * (0.94 + lum * 0.16) * z);
 
-        ctx.font = fontFor(item.script, drawPx, weight);
-        ctx.direction = item.isRtl ? 'rtl' : 'ltr';
-        ctx.fillStyle = `rgb(${tr | 0},${tg | 0},${tb | 0})`;
-        ctx.fillText(item.text, screenX, screenY);
+        outCtx.font = fontFor(item.script, drawPx, weight);
+        outCtx.direction = item.isRtl ? 'rtl' : 'ltr';
+        outCtx.fillStyle = `rgb(${tr | 0},${tg | 0},${tb | 0})`;
+        outCtx.fillText(item.text, screenX, screenY);
       }
     }
-    ctx.direction = 'ltr';
-    if (cfg.glow > 0.02) applyGlow();
+    outCtx.direction = 'ltr';
+    if (!targetCtx && cfg.glow > 0.02) applyGlow();
   }
 
-  function renderHoverLensAndTrail(nowSec) {
-    if (isExporting || hoverTrail.length === 0 || !W || !H) return;
+  function renderHoverLensAndTrail(nowSec, overrideOpts = null) {
+    const forceRender = Boolean(overrideOpts && overrideOpts.forceRender);
+    if ((isExporting && !forceRender) || hoverTrail.length === 0 || !W || !H) return;
 
-    // Prune points older than 1.0s
+    // Prune points older than TRAIL_LIFE
     while (hoverTrail.length > 0 && nowSec - hoverTrail[0].t > TRAIL_LIFE) {
       hoverTrail.shift();
     }
     if (hoverTrail.length === 0) return;
 
-    const cam = { z: 1, camX: W * 0.5, camY: H * 0.5 };
-    const isZoomed = false;
+    const cam = (overrideOpts && overrideOpts.overrideCam) || { z: 1, camX: W * 0.5, camY: H * 0.5 };
+    const isZoomed = cam.z > 1.02;
     const cxHalf = W * 0.5, cyHalf = H * 0.5;
-    const toSX = (wx) => wx;
-    const toSY = (wy) => wy;
+    const toSX = (wx) => isZoomed ? (wx - cam.camX) * cam.z + cxHalf : wx;
+    const toSY = (wy) => isZoomed ? (wy - cam.camY) * cam.z + cyHalf : wy;
+    const drawTrailLine = overrideOpts && typeof overrideOpts.showTrailLine === 'boolean'
+      ? overrideOpts.showTrailLine
+      : cfg.trailLine;
 
-    // Optional luminous white/red-yellow trail ribbon (controlled by White Cursor Trail checkbox, OFF by default)
-    if (cfg.trailLine && hoverTrail.length > 1) {
+    // Optional luminous white/red-yellow trail ribbon
+    if (drawTrailLine && hoverTrail.length > 1) {
       ctx.save();
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
@@ -3326,12 +3572,14 @@
       ctx.restore();
     }
 
-    // Magnified glowing texts along the cursor + 1-second trail
+    // Magnified glowing texts along the cursor + trail
     const radius = Math.max(68, Math.min(W, H) * 0.185) / (isZoomed ? Math.sqrt(cam.z) : 1);
     const radius2 = radius * radius;
     const trailR = radius * 0.85;
     const trailR2 = trailR * trailR;
-    const offBase = globalDriftX();
+    const offBase = (overrideOpts && overrideOpts.overrideDrift !== undefined)
+      ? overrideOpts.overrideDrift
+      : globalDriftX();
 
     // Subtle soft golden-silver ambient glow halo behind the hovering zoom area
     if (mouse.active) {
@@ -3904,6 +4152,694 @@
     return base;
   }
 
+  // ===================== REEL SCENE FLOWS & TIMELINE ENGINE =====================
+  const REEL_PATH_OPTIONS = [
+    ['auto', 'Auto Path'],
+    ['lr', 'Left → Right'],
+    ['rl', 'Right → Left'],
+    ['tb', 'Top → Bottom'],
+    ['bt', 'Bottom → Top'],
+    ['diag', 'Diagonal'],
+    ['arc', 'Sweeping Arc']
+  ];
+  const REEL_AUTO_CYCLE = ['lr', 'rl', 'diag', 'tb', 'arc', 'bt'];
+
+  function getReelPathCoords(pathKey, flowIndex) {
+    const key = pathKey === 'auto'
+      ? REEL_AUTO_CYCLE[flowIndex % REEL_AUTO_CYCLE.length]
+      : pathKey;
+    switch (key) {
+      case 'rl': return { sx: 0.72, sy: 0.48, ex: 0.28, ey: 0.48, cx: 0.50, cy: 0.55, entryX: 0.90, entryY: 0.62 };
+      case 'tb': return { sx: 0.50, sy: 0.28, ex: 0.50, ey: 0.72, cx: 0.57, cy: 0.50, entryX: 0.66, entryY: 0.14 };
+      case 'bt': return { sx: 0.48, sy: 0.72, ex: 0.52, ey: 0.28, cx: 0.42, cy: 0.50, entryX: 0.64, entryY: 0.88 };
+      case 'diag': return { sx: 0.28, sy: 0.30, ex: 0.72, ey: 0.68, cx: 0.54, cy: 0.42, entryX: 0.14, entryY: 0.18 };
+      case 'arc': return { sx: 0.26, sy: 0.58, ex: 0.74, ey: 0.56, cx: 0.50, cy: 0.30, entryX: 0.12, entryY: 0.70 };
+      case 'lr':
+      default:
+        return { sx: 0.28, sy: 0.42, ex: 0.72, ey: 0.42, cx: 0.50, cy: 0.35, entryX: 0.12, entryY: 0.58 };
+    }
+  }
+
+  function quadBezier(p0, p1, p2, u) {
+    const inv = 1 - u;
+    return inv * inv * p0 + 2 * inv * u * p1 + u * u * p2;
+  }
+
+  function formatFlowSec(v) {
+    return `${Number(v || 0).toFixed(1)}s`;
+  }
+
+  function getNormalizedFlow(flow, idx) {
+    const raw = {
+      hoverStart: Math.max(0, parseFloat(flow.hoverStart) || 0),
+      zoomIn: Math.max(0, parseFloat(flow.zoomIn) || 0),
+      slideEnd: Math.max(0, parseFloat(flow.slideEnd) || 0),
+      zoomOut: Math.max(0, parseFloat(flow.zoomOut) || 0)
+    };
+    const outOfOrder = raw.zoomIn < raw.hoverStart || raw.slideEnd < raw.zoomIn || raw.zoomOut < raw.slideEnd;
+    const hoverStart = raw.hoverStart;
+    const zoomIn = Math.max(hoverStart + 0.1, raw.zoomIn);
+    const slideEnd = Math.max(zoomIn + 0.1, raw.slideEnd);
+    const zoomOut = Math.max(slideEnd, raw.zoomOut);
+    return {
+      id: flow.id,
+      index: idx,
+      path: flow.path || 'auto',
+      raw,
+      hoverStart,
+      zoomIn,
+      slideEnd,
+      zoomOut,
+      outOfOrder
+    };
+  }
+
+  function initDefaultReelFlowsForDuration(dur) {
+    if (dur >= 14) {
+      reelFlows = [{ id: 1, hoverStart: 5, zoomIn: 8, slideEnd: 12, zoomOut: 13, path: 'auto' }];
+    } else {
+      const start = Math.max(0.5, Math.round(dur * 0.18 * 10) / 10);
+      const zIn = Math.round((start + Math.max(0.8, dur * 0.18)) * 10) / 10;
+      const sEnd = Math.round((zIn + Math.max(1.2, dur * 0.34)) * 10) / 10;
+      const zOut = Math.min(Math.max(sEnd + 0.2, dur - 0.5), Math.round((sEnd + 0.6) * 10) / 10);
+      reelFlows = [{ id: 1, hoverStart: start, zoomIn: zIn, slideEnd: sEnd, zoomOut: zOut, path: 'auto' }];
+    }
+    reelNextFlowId = 2;
+    reelFlowsInitialized = true;
+  }
+
+  function renderReelFlowCards() {
+    reelFlowList.innerHTML = '';
+    reelFlows.forEach((flow, idx) => {
+      const card = document.createElement('div');
+      card.className = 'reel-flow-card';
+      card.dataset.flowId = String(flow.id);
+
+      const head = document.createElement('div');
+      head.className = 'reel-flow-head';
+
+      const title = document.createElement('div');
+      title.className = 'reel-flow-title';
+      title.textContent = `Flow ${String(idx + 1).padStart(2, '0')}`;
+
+      const actions = document.createElement('div');
+      actions.className = 'reel-flow-actions';
+
+      const pathSel = document.createElement('select');
+      pathSel.className = 'reel-path-select';
+      pathSel.setAttribute('aria-label', `Flow ${idx + 1} movement path`);
+      for (const [val, label] of REEL_PATH_OPTIONS) {
+        const opt = document.createElement('option');
+        opt.value = val;
+        opt.textContent = label;
+        if ((flow.path || 'auto') === val) opt.selected = true;
+        pathSel.appendChild(opt);
+      }
+      pathSel.addEventListener('change', () => {
+        flow.path = pathSel.value;
+        lastExportBlob = null;
+        exportStartBtn.textContent = 'Render Reel & Download';
+      });
+      actions.appendChild(pathSel);
+
+      if (reelFlows.length > 1) {
+        const rmBtn = document.createElement('button');
+        rmBtn.type = 'button';
+        rmBtn.className = 'reel-flow-remove';
+        rmBtn.title = `Remove Flow ${idx + 1}`;
+        rmBtn.setAttribute('aria-label', `Remove Flow ${idx + 1}`);
+        rmBtn.textContent = '×';
+        rmBtn.addEventListener('click', () => {
+          if (isExporting || reelFlows.length <= 1) return;
+          reelFlows = reelFlows.filter(f => f.id !== flow.id);
+          lastExportBlob = null;
+          exportStartBtn.textContent = 'Render Reel & Download';
+          renderReelFlowCards();
+          updateReelWarnings();
+        });
+        actions.appendChild(rmBtn);
+      }
+
+      head.appendChild(title);
+      head.appendChild(actions);
+      card.appendChild(head);
+
+      const grid = document.createElement('div');
+      grid.className = 'reel-points-grid';
+
+      const fields = [
+        ['hoverStart', '1', 'Start Hover'],
+        ['zoomIn', '2', 'Click Zoom'],
+        ['slideEnd', '3', 'Slide Till'],
+        ['zoomOut', '4', 'Zoom Out']
+      ];
+      for (const [key, num, labelText] of fields) {
+        const wrap = document.createElement('div');
+        wrap.className = 'reel-pt-field';
+        const lbl = document.createElement('label');
+        const idStr = `reel-f${flow.id}-${key}`;
+        lbl.setAttribute('for', idStr);
+        lbl.innerHTML = `<span class="pt-num">${num}.</span>${labelText} (s)`;
+        const inp = document.createElement('input');
+        inp.type = 'number';
+        inp.className = 'spec-input';
+        inp.id = idStr;
+        inp.min = '0';
+        inp.step = '0.5';
+        inp.value = String(flow[key]);
+        inp.addEventListener('input', () => {
+          const val = parseFloat(inp.value);
+          flow[key] = Number.isFinite(val) ? Math.max(0, val) : 0;
+          lastExportBlob = null;
+          exportStartBtn.textContent = 'Render Reel & Download';
+          refreshFlowSummaryLine(card, flow, idx);
+          updateReelWarnings();
+        });
+        wrap.appendChild(lbl);
+        wrap.appendChild(inp);
+        grid.appendChild(wrap);
+      }
+      card.appendChild(grid);
+
+      const sumLine = document.createElement('div');
+      sumLine.className = 'reel-flow-summary';
+      card.appendChild(sumLine);
+      refreshFlowSummaryLine(card, flow, idx);
+
+      reelFlowList.appendChild(card);
+    });
+    updateReelWarnings();
+  }
+
+  function refreshFlowSummaryLine(card, flow, idx) {
+    const sumLine = card.querySelector('.reel-flow-summary');
+    if (!sumLine) return;
+    const norm = getNormalizedFlow(flow, idx);
+    const span = Math.max(0, norm.zoomOut - norm.hoverStart);
+    if (norm.outOfOrder) {
+      sumLine.classList.add('invalid');
+      sumLine.innerHTML = `<span>Keep order: Hover ≤ Zoom ≤ Slide ≤ Out</span><span>${span.toFixed(1)}s</span>`;
+    } else {
+      sumLine.classList.remove('invalid');
+      sumLine.innerHTML = `<span>Hover ${formatFlowSec(norm.hoverStart)} → Click ${formatFlowSec(norm.zoomIn)} → Slide ${formatFlowSec(norm.slideEnd)} → Out ${formatFlowSec(norm.zoomOut)}</span><span>${span.toFixed(1)}s</span>`;
+    }
+  }
+
+  function updateReelWarnings() {
+    if (exportMode !== 'reel') {
+      reelWarn.classList.remove('show');
+      return;
+    }
+    const dur = getExportDuration();
+    const msgs = [];
+    let maxEnd = 0;
+    let hasOrderErr = false;
+    reelFlows.forEach((f, idx) => {
+      const n = getNormalizedFlow(f, idx);
+      if (n.outOfOrder) hasOrderErr = true;
+      if (n.zoomOut > maxEnd) maxEnd = n.zoomOut;
+    });
+    if (hasOrderErr) {
+      msgs.push('One or more flows have timestamps out of order. They will be auto-clamped in sequence during rendering.');
+    }
+    if (maxEnd > dur + 0.05) {
+      const sug = mode === 'image' ? ' Increase "Still / Demo Duration" above to include all flows.' : ' Adjust timestamps or extend the trim range.';
+      msgs.push(`Flow ends at ${maxEnd.toFixed(1)}s, past output duration (${dur.toFixed(1)}s).${sug}`);
+    }
+    if (msgs.length) {
+      reelWarn.textContent = msgs.join(' ');
+      reelWarn.classList.add('show');
+    } else {
+      reelWarn.classList.remove('show');
+    }
+  }
+
+  function addReelFlow() {
+    if (isExporting) return;
+    const last = reelFlows[reelFlows.length - 1];
+    const lastNorm = last ? getNormalizedFlow(last, reelFlows.length - 1) : { zoomOut: 0 };
+    const start = Math.round((lastNorm.zoomOut + 1.5) * 2) / 2;
+    const zoomIn = start + 2.5;
+    const slideEnd = start + 6.0;
+    const zoomOut = start + 7.0;
+    reelFlows.push({
+      id: reelNextFlowId++,
+      hoverStart: start,
+      zoomIn,
+      slideEnd,
+      zoomOut,
+      path: 'auto'
+    });
+    // Auto-bump still image duration preset if a longer option fits neatly
+    if (mode !== 'video') {
+      const curDur = Number(expDur.value) || 6;
+      if (zoomOut + 1 > curDur) {
+        const opts = [10, 15, 20, 30];
+        const pick = opts.find(v => v >= zoomOut + 1) || 30;
+        expDur.value = String(pick);
+      }
+    }
+    lastExportBlob = null;
+    exportStartBtn.textContent = 'Render Reel & Download';
+    renderReelFlowCards();
+    updateExportSummary();
+    // Scroll new flow card into view inside the modal
+    const lastCard = reelFlowList.lastElementChild;
+    if (lastCard) lastCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  function buildReelTimeline(totalFrames, fps, rawFlows, Wpx, Hpx, maxZoom, outroStartSec) {
+    const sorted = rawFlows
+      .map((f, idx) => getNormalizedFlow(f, idx))
+      .sort((a, b) => a.hoverStart - b.hoverStart);
+
+    // Precompute path geometry and click events
+    const plans = sorted.map((f, idx) => ({
+      ...f,
+      geom: getReelPathCoords(f.path, idx)
+    }));
+    const clicks = [];
+    for (const p of plans) {
+      const g = p.geom;
+      clicks.push({ t: p.zoomIn, kind: 'in', flowIdx: p.index });
+      clicks.push({ t: p.zoomOut, kind: 'out', flowIdx: p.index });
+    }
+
+    const dt = 1 / Math.max(1, fps);
+    let camZoom = 1, camTargetZoom = 1;
+    let camX = 0.5, camY = 0.5, camTargetX = 0.5, camTargetY = 0.5;
+    let zoomedIn = false;
+    let prevSX = 0.5, prevSY = 0.5;
+    const frames = new Array(totalFrames);
+
+    const enterLead = 0.65;
+    const exitFade = 0.65;
+
+    for (let i = 0; i < totalFrames; i++) {
+      const tSec = i / fps;
+      const approachingOutro = Number.isFinite(outroStartSec) && tSec >= outroStartSec - 1.1;
+
+      // Determine active flow / cursor screen coordinate
+      let activeIdx = -1;
+      let nextIdx = -1;
+      let cursorVisible = false;
+      let cursorAlpha = 0;
+      let sx = prevSX;
+      let sy = prevSY;
+      let wantZoom = false;
+
+      for (let k = 0; k < plans.length; k++) {
+        const p = plans[k];
+        if (tSec >= p.hoverStart - enterLead && tSec <= p.zoomOut + exitFade) {
+          activeIdx = k;
+          break;
+        }
+        if (tSec < p.hoverStart - enterLead && nextIdx === -1) {
+          nextIdx = k;
+        }
+      }
+
+      if (activeIdx !== -1) {
+        const p = plans[activeIdx];
+        const g = p.geom;
+        cursorVisible = true;
+
+        if (tSec < p.hoverStart) {
+          // Smooth entry glide onto the portrait
+          const u = easeOutCubic(clamp01((tSec - (p.hoverStart - enterLead)) / enterLead));
+          sx = g.entryX + (g.sx - g.entryX) * u;
+          sy = g.entryY + (g.sy - g.entryY) * u;
+          cursorAlpha = clamp01(u * 1.45);
+          wantZoom = false;
+        } else if (tSec < p.zoomIn) {
+          // Hover phase: gentle organic figure-eight wander around start anchor
+          const u = clamp01((tSec - p.hoverStart) / Math.max(0.05, p.zoomIn - p.hoverStart));
+          const env = Math.sin(u * Math.PI);
+          sx = g.sx + Math.sin(u * Math.PI * 2.2) * 0.055 * env;
+          sy = g.sy + Math.sin(u * Math.PI * 1.4 + 0.6) * 0.032 * env;
+          cursorAlpha = 1;
+          wantZoom = false;
+        } else if (tSec < p.slideEnd) {
+          // Zoomed slide phase along smooth quadratic bezier arc
+          const u = easeInOutCubic(clamp01((tSec - p.zoomIn) / Math.max(0.05, p.slideEnd - p.zoomIn)));
+          sx = quadBezier(g.sx, g.cx, g.ex, u);
+          sy = quadBezier(g.sy, g.cy, g.ey, u);
+          cursorAlpha = 1;
+          wantZoom = true;
+        } else if (tSec < p.zoomOut) {
+          // Gentle settle at end anchor before clicking to zoom out
+          const u = clamp01((tSec - p.slideEnd) / Math.max(0.05, p.zoomOut - p.slideEnd));
+          sx = g.ex + Math.sin(u * Math.PI) * 0.008;
+          sy = g.ey - Math.sin(u * Math.PI) * 0.005;
+          cursorAlpha = 1;
+          wantZoom = true;
+        } else {
+          // After zoom-out click: fade out (or glide toward next flow if close)
+          const fadeU = clamp01((tSec - p.zoomOut) / exitFade);
+          const nextPlan = plans[activeIdx + 1];
+          const gapToNext = nextPlan ? (nextPlan.hoverStart - p.zoomOut) : Infinity;
+          if (nextPlan && gapToNext <= 2.2) {
+            const gu = easeInOutCubic(clamp01((tSec - p.zoomOut) / Math.max(0.2, gapToNext)));
+            sx = g.ex + (nextPlan.geom.sx - g.ex) * gu;
+            sy = g.ey + (nextPlan.geom.sy - g.ey) * gu;
+            cursorAlpha = 1;
+          } else {
+            sx = g.ex + fadeU * 0.02;
+            sy = g.ey + fadeU * 0.03;
+            cursorAlpha = 1 - easeOutCubic(fadeU);
+          }
+          wantZoom = false;
+        }
+      } else if (nextIdx !== -1 && nextIdx > 0) {
+        const prevPlan = plans[nextIdx - 1];
+        const nextPlan = plans[nextIdx];
+        const gap = nextPlan.hoverStart - prevPlan.zoomOut;
+        if (gap <= 2.2) {
+          cursorVisible = true;
+          cursorAlpha = 1;
+          const gu = easeInOutCubic(clamp01((tSec - prevPlan.zoomOut) / Math.max(0.2, gap)));
+          sx = prevPlan.geom.ex + (nextPlan.geom.sx - prevPlan.geom.ex) * gu;
+          sy = prevPlan.geom.ey + (nextPlan.geom.sy - prevPlan.geom.ey) * gu;
+        }
+      }
+
+      if (approachingOutro) wantZoom = false;
+
+      // Update camera target smoothly mirroring updateTrackCam()
+      if (wantZoom) {
+        zoomedIn = true;
+        camTargetZoom = maxZoom;
+        camTargetX = clamp01(sx);
+        camTargetY = clamp01(sy);
+      } else {
+        zoomedIn = false;
+        camTargetZoom = 1;
+        camTargetX = 0.5;
+        camTargetY = 0.5;
+      }
+
+      const zoomSpeed = approachingOutro ? 3.8 : (camTargetZoom > camZoom ? 2.1 : 2.8);
+      const panSpeed = zoomedIn ? 3.6 : 3.2;
+      camZoom += (camTargetZoom - camZoom) * (1 - Math.exp(-dt * zoomSpeed));
+      camX += (camTargetX - camX) * (1 - Math.exp(-dt * panSpeed));
+      camY += (camTargetY - camY) * (1 - Math.exp(-dt * panSpeed));
+      if (Math.abs(camZoom - 1) < 0.002 && camTargetZoom === 1) {
+        camZoom = 1;
+        camX = 0.5;
+        camY = 0.5;
+      }
+
+      // Compute clamped camera world box
+      const z = Math.max(1, camZoom);
+      const halfW = (Wpx * 0.5) / z;
+      const halfH = (Hpx * 0.5) / z;
+      const camWorldX = Math.max(halfW, Math.min(Wpx - halfW, camX * Wpx));
+      const camWorldY = Math.max(halfH, Math.min(Hpx - halfH, camY * Hpx));
+
+      // Compute screen and world cursor coordinates
+      const screenX = clamp01(sx) * Wpx;
+      const screenY = clamp01(sy) * Hpx;
+      const worldX = camWorldX + (screenX - Wpx * 0.5) / z;
+      const worldY = camWorldY + (screenY - Hpx * 0.5) / z;
+
+      // Active click ripples & cursor press bounce
+      const ripples = [];
+      let pressAmt = 0;
+      for (const c of clicks) {
+        const age = tSec - c.t;
+        if (age >= 0 && age <= 0.52) {
+          ripples.push({ age, kind: c.kind });
+        }
+        if (age >= 0 && age <= 0.18) {
+          pressAmt = Math.max(pressAmt, Math.sin((age / 0.18) * Math.PI));
+        }
+      }
+
+      prevSX = sx;
+      prevSY = sy;
+      frames[i] = {
+        tSec,
+        z,
+        camX: camWorldX,
+        camY: camWorldY,
+        halfW,
+        halfH,
+        cursorVisible,
+        cursorAlpha,
+        screenX,
+        screenY,
+        worldX,
+        worldY,
+        ripples,
+        pressAmt,
+        zoomedIn
+      };
+    }
+    return frames;
+  }
+
+  function findWordAtWorldPoint(wx, wy, offBase) {
+    if (!rows.length || !W) return null;
+    const lineStep = Math.max(5, Math.round(cfg.fontPx * cfg.lineMult));
+    const rIdx = Math.floor(wy / lineStep);
+    const row = rows[rIdx];
+    if (!row) return null;
+    const rowShift = (cfg.style === 'mosaic' && cfg.drift !== 0)
+      ? Math.round(offBase * (rIdx % 2 === 0 ? 1 : 0.72))
+      : offBase;
+    const tx = wx + rowShift;
+    for (const item of row.items) {
+      if (tx >= item.x && tx <= item.x + item.w + cfg.gapPx) {
+        return item;
+      }
+    }
+    return null;
+  }
+
+  function drawReelRipples(targetCtx, sx, sy, ripples, alpha, scale) {
+    if (!ripples || !ripples.length) return;
+    targetCtx.save();
+    for (const rp of ripples) {
+      const p = clamp01(rp.age / 0.52);
+      const fade = (1 - p) * (1 - p) * alpha;
+      const r1 = (6 + easeOutCubic(p) * 34) * scale;
+      const r2 = (3 + easeOutQuart(p) * 20) * scale;
+      targetCtx.beginPath();
+      targetCtx.arc(sx, sy, r1, 0, Math.PI * 2);
+      targetCtx.strokeStyle = rp.kind === 'in'
+        ? `rgba(255, 118, 52, ${(fade * 0.92).toFixed(3)})`
+        : `rgba(255, 255, 255, ${(fade * 0.85).toFixed(3)})`;
+      targetCtx.lineWidth = Math.max(1.5, (2.6 - p * 1.4) * scale);
+      targetCtx.stroke();
+
+      targetCtx.beginPath();
+      targetCtx.arc(sx, sy, r2, 0, Math.PI * 2);
+      targetCtx.strokeStyle = `rgba(255, 255, 255, ${(fade * 0.58).toFixed(3)})`;
+      targetCtx.lineWidth = Math.max(1, 1.3 * scale);
+      targetCtx.stroke();
+    }
+    targetCtx.restore();
+  }
+
+  function drawReelCursorTip(targetCtx, sx, sy, item, alpha, scale) {
+    if (!item || alpha <= 0.02) return;
+    const padX = 12 * scale;
+    const h = 26 * scale;
+    const fontPx = Math.max(10, Math.round(11.5 * scale));
+    const langTxt = item.lang;
+    const sepTxt = '  ·  ';
+    const phraseTxt = item.text;
+
+    targetCtx.save();
+    targetCtx.globalAlpha = alpha;
+    targetCtx.font = `500 ${fontPx}px "Space Grotesk", sans-serif`;
+    const langW = targetCtx.measureText(langTxt).width;
+    const sepW = targetCtx.measureText(sepTxt).width;
+    targetCtx.font = fontFor(item.script, fontPx, 500);
+    const phraseW = targetCtx.measureText(phraseTxt).width;
+    const tipW = Math.min(W - 16 * scale, padX * 2 + langW + sepW + phraseW);
+
+    let lx = sx + 18 * scale;
+    let ly = sy + 20 * scale;
+    if (lx + tipW + 10 * scale > W) lx = sx - tipW - 14 * scale;
+    if (ly + h + 10 * scale > H) ly = sy - h - 14 * scale;
+    lx = Math.max(8 * scale, lx);
+    ly = Math.max(8 * scale, ly);
+
+    const r = h * 0.5;
+    targetCtx.beginPath();
+    targetCtx.moveTo(lx + r, ly);
+    targetCtx.lineTo(lx + tipW - r, ly);
+    targetCtx.arcTo(lx + tipW, ly, lx + tipW, ly + r, r);
+    targetCtx.arcTo(lx + tipW, ly + h, lx + tipW - r, ly + h, r);
+    targetCtx.lineTo(lx + r, ly + h);
+    targetCtx.arcTo(lx, ly + h, lx, ly + r, r);
+    targetCtx.arcTo(lx, ly, lx + r, ly, r);
+    targetCtx.closePath();
+
+    targetCtx.fillStyle = 'rgba(8, 8, 10, 0.72)';
+    targetCtx.fill();
+    targetCtx.strokeStyle = 'rgba(255, 255, 255, 0.18)';
+    targetCtx.lineWidth = Math.max(1, scale);
+    targetCtx.stroke();
+
+    // Text inside capsule
+    const ty = ly + h * 0.5;
+    let cxText = lx + padX;
+    targetCtx.textBaseline = 'middle';
+    targetCtx.textAlign = 'left';
+    targetCtx.direction = 'ltr';
+
+    targetCtx.font = `500 ${fontPx}px "Space Grotesk", sans-serif`;
+    targetCtx.fillStyle = 'rgba(243, 241, 237, 0.76)';
+    targetCtx.fillText(langTxt, cxText, ty);
+    cxText += langW;
+
+    targetCtx.fillStyle = 'rgba(255, 255, 255, 0.38)';
+    targetCtx.fillText(sepTxt, cxText, ty);
+    cxText += sepW;
+
+    targetCtx.font = fontFor(item.script, fontPx, 500);
+    targetCtx.fillStyle = '#f3f1ed';
+    targetCtx.direction = item.isRtl ? 'rtl' : 'ltr';
+    if (item.isRtl) {
+      targetCtx.textAlign = 'right';
+      targetCtx.fillText(phraseTxt, Math.min(lx + tipW - padX, cxText + phraseW), ty);
+    } else {
+      targetCtx.fillText(phraseTxt, cxText, ty, Math.max(20, tipW - padX - (cxText - lx)));
+    }
+    targetCtx.restore();
+  }
+
+  function drawReelPointerCursor(targetCtx, sx, sy, alpha, pressAmt, scale) {
+    if (alpha <= 0.01) return;
+    const s = scale * (1 - pressAmt * 0.16);
+    targetCtx.save();
+    targetCtx.globalAlpha = alpha;
+    targetCtx.translate(sx, sy);
+    targetCtx.scale(s, s);
+
+    // Classic sharp arrow pointer with crisp dark border and soft shadow
+    targetCtx.beginPath();
+    targetCtx.moveTo(0, 0);
+    targetCtx.lineTo(0, 22);
+    targetCtx.lineTo(5.2, 16.9);
+    targetCtx.lineTo(9.4, 25.4);
+    targetCtx.lineTo(13.0, 23.6);
+    targetCtx.lineTo(8.9, 15.3);
+    targetCtx.lineTo(15.6, 15.3);
+    targetCtx.closePath();
+
+    targetCtx.shadowColor = 'rgba(0, 0, 0, 0.62)';
+    targetCtx.shadowBlur = 7;
+    targetCtx.shadowOffsetX = 1.5;
+    targetCtx.shadowOffsetY = 2.5;
+    targetCtx.fillStyle = '#ffffff';
+    targetCtx.fill();
+
+    targetCtx.shadowColor = 'transparent';
+    targetCtx.shadowBlur = 0;
+    targetCtx.lineWidth = 1.65;
+    targetCtx.lineJoin = 'round';
+    targetCtx.strokeStyle = '#0c0c0c';
+    targetCtx.stroke();
+    targetCtx.restore();
+  }
+
+  function renderReelFrameComposite(rs, expDrift) {
+    // Update mouse state in world coordinates for brush/mosaic/trail rendering
+    const showTrail = reelShowTrail.checked;
+    mouse.active = rs.cursorVisible;
+    mouse.isMouse = true;
+    mouse.x = rs.worldX;
+    mouse.y = rs.worldY;
+
+    if (rs.cursorVisible && showTrail) {
+      const last = hoverTrail[hoverTrail.length - 1];
+      if (!last || Math.hypot(rs.worldX - last.x, rs.worldY - last.y) >= 3 || rs.tSec - last.t > 0.04) {
+        hoverTrail.push({ x: rs.worldX, y: rs.worldY, t: rs.tSec });
+        if (hoverTrail.length > 72) hoverTrail.shift();
+      }
+    } else if (!rs.cursorVisible) {
+      hoverTrail.length = 0;
+    }
+
+    // 1. Render base portrait at 1×
+    if (cfg.style === 'adaptive') renderAdaptive(expDrift);
+    else if (cfg.style === 'mask') renderHDMask(expDrift);
+    else renderMosaic(rs.tSec, expDrift);
+
+    const isZoomed = rs.z > 1.003;
+    if (!isZoomed) {
+      if (showTrail) {
+        renderHoverLensAndTrail(rs.tSec, {
+          forceRender: true,
+          overrideDrift: expDrift,
+          showTrailLine: cfg.trailLine
+        });
+      }
+    } else {
+      // Snapshot the 1× base portrait and scale cleanly with camera zoom
+      if (reelSnapCv.width !== W || reelSnapCv.height !== H) {
+        reelSnapCv.width = W;
+        reelSnapCv.height = H;
+      }
+      reelSnapCtx.clearRect(0, 0, W, H);
+      reelSnapCtx.drawImage(cv, 0, 0);
+
+      ctx.fillStyle = '#040404';
+      ctx.fillRect(0, 0, W, H);
+      ctx.save();
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+      ctx.translate(W * 0.5, H * 0.5);
+      ctx.scale(rs.z, rs.z);
+      ctx.translate(-rs.camX, -rs.camY);
+      ctx.drawImage(reelSnapCv, 0, 0);
+      ctx.restore();
+
+      // Crossfade razor-sharp vector text as camera zooms in
+      const vecAlpha = clamp01((rs.z - 1.06) / 0.48);
+      if (vecAlpha > 0.01) {
+        if (reelVecCv.width !== W || reelVecCv.height !== H) {
+          reelVecCv.width = W;
+          reelVecCv.height = H;
+        }
+        renderCursorZoomView(rs, expDrift, reelVecCtx);
+        ctx.save();
+        ctx.globalAlpha = vecAlpha;
+        ctx.drawImage(reelVecCv, 0, 0);
+        ctx.restore();
+      }
+
+      if (showTrail) {
+        renderHoverLensAndTrail(rs.tSec, {
+          forceRender: true,
+          overrideCam: rs,
+          overrideDrift: expDrift,
+          showTrailLine: cfg.trailLine
+        });
+      }
+    }
+
+    // 2. Overlay crisp click ripples, language tip capsule, and pointer cursor
+    const uiScale = Math.max(0.85, Math.min(1.65, Math.min(W, H) / 760));
+    if (rs.cursorVisible) {
+      if (reelShowRipple.checked && rs.ripples.length) {
+        drawReelRipples(ctx, rs.screenX, rs.screenY, rs.ripples, rs.cursorAlpha, uiScale);
+      }
+      if (reelShowTip.checked && rs.cursorAlpha > 0.25) {
+        const hitItem = findWordAtWorldPoint(rs.worldX, rs.worldY, expDrift);
+        if (hitItem) {
+          drawReelCursorTip(ctx, rs.screenX, rs.screenY, hitItem, rs.cursorAlpha, uiScale);
+        }
+      }
+      if (reelShowCursor.checked) {
+        drawReelPointerCursor(ctx, rs.screenX, rs.screenY, rs.cursorAlpha, rs.pressAmt, uiScale);
+      }
+    }
+  }
+
   function updateExportSummary() {
     const { w, h } = computeExportDims();
     const fps = Number(expFps.value) || 30;
@@ -3932,6 +4868,8 @@
     if (!formatHasAudio) expAudio.checked = false;
     expIntro.disabled = cfg.intro === 'none';
 
+    updateReelWarnings();
+
     // Check WebCodecs availability
     const hasWC = typeof window.VideoEncoder === 'function' && typeof window.VideoFrame === 'function';
     const hasMux = selectedFormat.startsWith('mp4') ? Boolean(window.Mp4Muxer) : Boolean(window.WebMMuxer);
@@ -3953,7 +4891,7 @@
     }
   }
 
-  function openExportModal() {
+  function openExportModal(nextMode = 'standard') {
     if (isExporting) return;
     resetTrackCam(true);
     if (mode === 'landing') {
@@ -3964,10 +4902,28 @@
       toast('Switch to a photo or video to export');
       return;
     }
+    exportMode = nextMode === 'reel' ? 'reel' : 'standard';
+    const isReel = exportMode === 'reel';
+    exportModal.classList.toggle('reel-mode', isReel);
+    exportModalTitle.textContent = isReel ? 'Export Reel' : 'Export Video';
+    exportModalTag.textContent = isReel ? 'REEL SCENES' : 'OFFLINE RENDER';
+
+    if (isReel) {
+      if (mode !== 'video' && Number(expDur.value) < 15) {
+        expDur.value = '15';
+      }
+      if (!reelFlowsInitialized) {
+        initDefaultReelFlowsForDuration(getExportDuration());
+      }
+      renderReelFlowCards();
+    } else {
+      reelWarn.classList.remove('show');
+    }
+
     lastExportBlob = null;
     exportForm.style.display = 'block';
     exportProgress.classList.remove('show');
-    exportStartBtn.textContent = 'Render & Download';
+    exportStartBtn.textContent = isReel ? 'Render Reel & Download' : 'Render & Download';
     exportCancelBtn.textContent = 'Cancel';
     updateExportSummary();
     exportBackdrop.classList.add('open');
@@ -4082,6 +5038,7 @@
       return;
     }
 
+    const isReelExport = exportMode === 'reel';
     const isMp4 = selectedFormat.startsWith('mp4');
     const useIntro = expIntro.checked && cfg.intro !== 'none';
     const isOutside = mode === 'video' && useIntro && cfg.introTiming === 'outside';
@@ -4100,8 +5057,12 @@
     const prevIntroActive = introActive, prevIntroElapsed = introElapsed;
     const prevVideoTime = mode === 'video' ? video.currentTime : 0;
     const prevWasPlaying = mode === 'video' && !video.paused;
+    const prevMouse = { ...mouse };
+    const prevTrail = hoverTrail.slice();
 
     isExporting = true;
+    reelRendering = isReelExport;
+    hoverTrail.length = 0;
     exportCancelled = false;
     exportProgress.classList.add('show');
     exportProgress.scrollIntoView({ block: 'nearest' });
@@ -4194,8 +5155,15 @@
 
       const trim = getTrimRange();
       const trimStart = trim.start;
+      const reelOutroStart = (useIntro && expSpec.outroLen > 0) ? (dur - expSpec.outroLen) : Infinity;
+      const reelMaxZoom = parseFloat(reelZoomLevel.value) || 2.8;
+      const reelTimeline = isReelExport
+        ? buildReelTimeline(totalFrames, fps, reelFlows, expW, expH, reelMaxZoom, reelOutroStart)
+        : null;
       const startMs = performance.now();
-      progStage.textContent = isMp4 ? 'Rendering H.264 frames…' : 'Rendering VP9 frames…';
+      progStage.textContent = isReelExport
+        ? (isMp4 ? 'Rendering Reel H.264 frames…' : 'Rendering Reel VP9 frames…')
+        : (isMp4 ? 'Rendering H.264 frames…' : 'Rendering VP9 frames…');
 
       for (let i = 0; i < totalFrames; i++) {
         if (exportCancelled) throw new Error('CANCELLED');
@@ -4217,11 +5185,15 @@
         const inExpIntro = useIntro && expSpec.introLen > 0 && tSec < expSpec.introLen;
         const inExpOutro = useIntro && expSpec.outroLen > 0 && tSec > dur - expSpec.outroLen;
         if (inExpIntro) {
+          hoverTrail.length = 0;
           const p = clamp01(tSec / Math.max(0.4, expSpec.introLen));
           renderIntro(p, tSec, expDrift);
         } else if (inExpOutro) {
+          hoverTrail.length = 0;
           const pOut = clamp01((tSec - (dur - expSpec.outroLen)) / Math.max(0.4, expSpec.outroLen));
           renderZoomEffect(pOut, tSec, 'in', expDrift);
+        } else if (isReelExport && reelTimeline) {
+          renderReelFrameComposite(reelTimeline[i], expDrift);
         } else {
           if (cfg.style === 'adaptive') renderAdaptive(expDrift);
           else if (cfg.style === 'mask') renderHDMask(expDrift);
@@ -4312,7 +5284,8 @@
       const ext = isMp4 ? 'mp4' : 'webm';
       const mime = isMp4 ? 'video/mp4' : 'video/webm';
       lastExportBlob = new Blob([buffer], { type: mime });
-      lastExportName = `${currentFileName}-gsart-${expW}x${expH}-${fps}fps.${ext}`;
+      const tagSuffix = isReelExport ? '-reel' : '';
+      lastExportName = `${currentFileName}-gsart${tagSuffix}-${expW}x${expH}-${fps}fps.${ext}`;
 
       const mb = (lastExportBlob.size / (1024 * 1024)).toFixed(2);
       const totalS = ((performance.now() - startMs) / 1000).toFixed(1);
@@ -4325,7 +5298,7 @@
       exportStartBtn.disabled = false;
       exportStartBtn.textContent = 'Download Again';
       exportCancelBtn.textContent = 'Close';
-      toast(`Exported ${ext.toUpperCase()} (${mb} MB)`);
+      toast(`Exported ${isReelExport ? 'Reel ' : ''}${ext.toUpperCase()} (${mb} MB)`);
     } catch (err) {
       if (err && err.message === 'CANCELLED') {
         progStage.textContent = 'Export cancelled';
@@ -4344,6 +5317,9 @@
 
       // Restore live preview canvas cleanly
       isExporting = false;
+      reelRendering = false;
+      Object.assign(mouse, prevMouse);
+      hoverTrail = prevTrail;
       cfg.fontPx = prevFont;
       cfg.gapPx = prevGap;
       applyCanvasSize(prevW, prevH, true);
@@ -4429,8 +5405,11 @@
     }, 20);
   });
 
-  // Export modal bindings
-  document.getElementById('export-open-btn').addEventListener('click', openExportModal);
+  // Export & Reel modal bindings
+  const getRenderBtnLabel = () => exportMode === 'reel' ? 'Render Reel & Download' : 'Render & Download';
+  document.getElementById('export-open-btn').addEventListener('click', () => openExportModal('standard'));
+  reelOpenBtn.addEventListener('click', () => openExportModal('reel'));
+  reelAddFlowBtn.addEventListener('click', addReelFlow);
   exportCloseBtn.addEventListener('click', closeExportModal);
   exportCancelBtn.addEventListener('click', closeExportModal);
   exportStartBtn.addEventListener('click', runOfflineExport);
@@ -4442,16 +5421,16 @@
     if (!item || isExporting) return;
     selectedFormat = item.dataset.fmt;
     lastExportBlob = null;
-    exportStartBtn.textContent = 'Render & Download';
+    exportStartBtn.textContent = getRenderBtnLabel();
     for (const el of e.currentTarget.querySelectorAll('.format-item')) el.classList.toggle('active', el === item);
     updateExportSummary();
   });
-  for (const el of [expRes, expFps, expBitrate, expDur, expAudio, expIntro, expTrim, expTrimStart, expTrimEnd]) {
+  for (const el of [expRes, expFps, expBitrate, expDur, expAudio, expIntro, expTrim, expTrimStart, expTrimEnd, reelShowCursor, reelShowTip, reelShowTrail, reelShowRipple, reelZoomLevel]) {
     const evt = (el === expTrimStart || el === expTrimEnd) ? 'input' : 'change';
     el.addEventListener(evt, () => {
       if (!isExporting) {
         lastExportBlob = null;
-        exportStartBtn.textContent = 'Render & Download';
+        exportStartBtn.textContent = getRenderBtnLabel();
       }
       updateExportSummary();
     });
