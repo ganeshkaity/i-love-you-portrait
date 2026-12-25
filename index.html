@@ -728,6 +728,31 @@
   .insp-foot button:last-child { border-right: 0; }
   .insp-foot button:hover { background: var(--surface-hover); }
 
+  .insp-credit {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 9px 12px;
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+    text-decoration: none;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.05em;
+    flex-shrink: 0;
+    transition: color 0.14s ease, background 0.14s ease;
+  }
+  .insp-credit:hover {
+    color: var(--accent);
+    background: var(--surface-hover);
+  }
+  .insp-credit svg {
+    width: 13px;
+    height: 13px;
+    flex-shrink: 0;
+  }
+
   /* Bottom Video Transport Strip (flat edge-to-edge) */
   #videobar {
     display: none;
@@ -1199,8 +1224,7 @@
   body.clean-fs #videobar,
   body.clean-fs #statusbar,
   body.clean-fs #hero-overlay,
-  body.clean-fs #toast,
-  body.clean-fs #cursor-tip {
+  body.clean-fs #toast {
     display: none !important;
   }
   body.clean-fs,
@@ -1486,6 +1510,14 @@
         <button id="shuffle-btn">Shuffle</button>
         <button id="reset-btn">Reset</button>
       </div>
+      <a class="insp-credit" href="https://instagram.com/ganesh_kaity" target="_blank" rel="noopener noreferrer" title="Instagram @ganesh_kaity">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+          <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+          <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+        </svg>
+        <span>Created by @ganesh_kaity</span>
+      </a>
     </aside>
   </div>
 
@@ -4684,7 +4716,6 @@
   function enterCleanFullscreen() {
     if (mode === 'landing') return;
     document.body.classList.add('clean-fs');
-    hideCursorTip();
     const el = document.documentElement;
     if (el.requestFullscreen && !document.fullscreenElement) {
       el.requestFullscreen().catch(() => {});
