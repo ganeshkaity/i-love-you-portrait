@@ -2223,6 +2223,9 @@
   let rows = [];
   let flatItems = [];
   let focusItem = null;
+  let zoomLockDir = null;
+  let zoomLockPrevP = 1;
+  let zoomLockTarget = null;
   let maskLowAlpha = null;
   let maskMidAlpha = null;
   let maskHighAlpha = null;
@@ -2391,29 +2394,56 @@
     }
   }
 
-  function pickFocusItem() {
-    if (!flatItems.length) { focusItem = null; return; }
-    const idealX = W * 0.5 + (cfg.drift > 0 ? maskPadX * 0.5 : 0);
+  function pickFocusItemForShift(shiftX) {
+    if (!flatItems.length) return null;
+    const idealX = W * 0.5;
     const idealY = H * 0.5;
+    const minBandX = W * 0.40; // center - 10%
+    const maxBandX = W * 0.60; // center + 10%
+    const minBandY = H * 0.30; // center - 20%
+    const maxBandY = H * 0.70; // center + 20%
+    const minLooseY = H * 0.15;
+    const maxLooseY = H * 0.85;
     const [targetLang, targetText] = (cfg.zoomLang || 'English|I Love You').split('|');
 
-    let bestMatchInner = null, bestMatchInnerD = Infinity;
-    let bestMatchAny = null, bestMatchAnyD = Infinity;
+    let bestMatchCenter = null, bestMatchCenterD = Infinity;
+    let bestMatchBandX = null, bestMatchBandXD = Infinity;
+    let bestAnyCenter = null, bestAnyCenterD = Infinity;
+    let bestAnyBandX = null, bestAnyBandXD = Infinity;
     let bestFallback = flatItems[0], bestFallbackD = Infinity;
 
     for (const it of flatItems) {
-      const d = Math.hypot(it.cx - idealX, it.y - idealY);
-      const inInner = it.cx > W * 0.16 && it.cx < W * 0.84 + maskPadX * 0.5 && it.y > H * 0.16 && it.y < H * 0.84;
+      const sx = it.cx - shiftX;
+      const sy = it.y;
+      const d = Math.hypot(sx - idealX, sy - idealY);
+      const inBandX = sx >= minBandX && sx <= maxBandX;
+      const inBandY = sy >= minBandY && sy <= maxBandY;
+      const inLooseY = sy >= minLooseY && sy <= maxLooseY;
+
       if (d < bestFallbackD) { bestFallbackD = d; bestFallback = it; }
+      if (inBandX && inBandY && d < bestAnyCenterD) { bestAnyCenterD = d; bestAnyCenter = it; }
+      if (inBandX && inLooseY && d < bestAnyBandXD) { bestAnyBandXD = d; bestAnyBandX = it; }
+
       const matches = targetText
         ? (it.lang === targetLang && it.text === targetText)
         : (it.lang === targetLang);
       if (matches) {
-        if (d < bestMatchAnyD) { bestMatchAnyD = d; bestMatchAny = it; }
-        if (inInner && d < bestMatchInnerD) { bestMatchInnerD = d; bestMatchInner = it; }
+        if (inBandX && inBandY && d < bestMatchCenterD) { bestMatchCenterD = d; bestMatchCenter = it; }
+        if (inBandX && inLooseY && d < bestMatchBandXD) { bestMatchBandXD = d; bestMatchBandX = it; }
       }
     }
-    focusItem = bestMatchInner || bestMatchAny || bestFallback;
+    return bestMatchCenter || bestMatchBandX || bestAnyCenter || bestAnyBandX || bestFallback;
+  }
+
+  function pickFocusItem(overrideDrift = null) {
+    zoomLockDir = null;
+    zoomLockPrevP = 1;
+    zoomLockTarget = null;
+    if (!flatItems.length) { focusItem = null; return; }
+    const refShift = overrideDrift !== null
+      ? overrideDrift
+      : (cfg.drift > 0 ? Math.round((maskPadX - 4) * 0.5) : 0);
+    focusItem = pickFocusItemForShift(refShift);
   }
 
   // Pick an English "I Love You" closest to center when zoom mode is selected
@@ -3018,11 +3048,22 @@
     const invBaseW = Math.max(1, W - 1);
     const invBaseH = Math.max(1, H - 1);
 
-    const target = focusItem || {
+    // Lock a single phrase inside center ±10% at the start of each intro/outro transition
+    // so neither drift nor sparse language matches can pull the zoom to the far left/right.
+    if (zoomLockDir !== direction || p < zoomLockPrevP - 0.05 || !zoomLockTarget) {
+      zoomLockTarget = pickFocusItemForShift(offBase) || focusItem;
+      zoomLockDir = direction;
+    }
+    zoomLockPrevP = p;
+    const activeFocus = zoomLockTarget || focusItem;
+
+    const target = activeFocus || {
       lang: 'English', text: 'I Love You', script: 'latin', isRtl: false,
       cx: W * 0.5 + offBase, y: H * 0.5, w: Math.max(40, cfg.fontPx * 5.2), fontScalePx: cfg.fontPx
     };
-    const focusX = target.cx - offBase;
+    const minFocusX = W * 0.40;
+    const maxFocusX = W * 0.60;
+    const focusX = Math.max(minFocusX, Math.min(maxFocusX, target.cx - offBase));
     const focusY = target.y;
     const heroW = Math.max(20, target.w);
     const maxZoom = Math.min(24, Math.max(7.5, (W * 0.62) / heroW));
@@ -3034,7 +3075,7 @@
 
     const centerX = W * 0.5;
     const centerY = H * 0.5;
-    // Lock English "I Love You" dead-center at (W/2, H/2) while zoomed, glide smoothly to full frame at zoom=1
+    // Lock target dead-center at (W/2, H/2) while zoomed, glide smoothly to full frame at zoom=1
     const lockCenter = easeOutCubic(clamp01(zProgress / 0.35));
     const camX = centerX + (focusX - centerX) * lockCenter;
     const camY = centerY + (focusY - centerY) * lockCenter;
@@ -3100,7 +3141,7 @@
       const wy = item.y;
       if (wx + item.w < minWorldX || wx - item.w > maxWorldX || wy < minWorldY || wy > maxWorldY) continue;
 
-      const isHero = focusItem && item === focusItem;
+      const isHero = activeFocus && item === activeFocus;
 
       // Sample pixel color under this phrase
       const sx = wx < 0 ? 0 : wx > invBaseW ? invBaseW : (wx | 0);
